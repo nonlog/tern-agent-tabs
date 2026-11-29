@@ -863,24 +863,6 @@ type TabSnapshot = {
 
 local all_tabs_snapshot: { TabSnapshot } = {}
 local last_all_tabs_sig = ""
-local current_selection_text = ""
-local current_selection_pane: number? = nil
-
-local function format_quote_markdown(text: string): string
-	local normalized = string.gsub(text, "\r\n", "\n")
-	normalized = string.gsub(normalized, "\r", "\n")
-	local lines = string.split(normalized, "\n")
-	local out: { string } = {}
-	for _, line in ipairs(lines) do
-		if line == "" then
-			table.insert(out, ">")
-		else
-			table.insert(out, "> " .. line)
-		end
-	end
-	return table.concat(out, "\n") .. "\n\n"
-end
-
 local function truncate_label(s: string, max_len: number): string
 	local clean = string.gsub(s, "[\r\n\t]+", " ")
 	clean = string.match(clean, "^%s*(.-)%s*$") or clean
@@ -936,81 +918,6 @@ tern.chrome.widget("pi-steps", {
 					text = if hidden then "Process steps hidden after reply" else "All process steps visible",
 					actions = {
 						{ id = "toggle", label = if hidden then "Show steps" else "Hide steps" },
-					},
-				},
-			},
-		}
-	end,
-})
-
-local function copy_active_selection(cx: WindowCx)
-	local sel = cx.session:selection()
-	local text = if sel and sel.text ~= "" then sel.text else current_selection_text
-	if text == "" then
-		cx:toast("info", "No text selected")
-		return
-	end
-	cx:copy(text)
-	cx:toast("info", "Copied selection")
-end
-
-local function quote_active_selection(cx: WindowCx)
-	local sel = cx.session:selection()
-	local text = if sel and sel.text ~= "" then sel.text else current_selection_text
-	local pane = if sel and sel.pane then sel.pane else (current_selection_pane or cx.session:focused())
-	if text == "" then
-		cx:toast("info", "No text selected")
-		return
-	end
-	if not pane then
-		cx:copy(format_quote_markdown(text))
-		cx:toast("info", "Quoted text copied to clipboard")
-		return
-	end
-	local quoted = format_quote_markdown(text)
-	cx:run(pane, "\27[200~" .. quoted .. "\27[201~")
-	cx:toast("info", "Quoted into composer")
-end
-
-tern.command({
-	id = "copy-selection",
-	title = "Selection: Copy",
-	icon = "copy",
-	run = copy_active_selection,
-})
-
-tern.command({
-	id = "quote-selection",
-	title = "Selection: Quote into Composer",
-	icon = "message",
-	run = quote_active_selection,
-})
-
-tern.bind("ctrl+shift+q", "plugin.agent-tabs.quote-selection")
-
-tern.chrome.widget("selection-tools", {
-	name = "Selection Tools",
-	description = "Copy or Quote selected text (replaces copy-on-select)",
-	icon = "copy",
-	render = function(_pane: StatusPaneInfo?)
-		if current_selection_text == "" then
-			return nil
-		end
-		local preview = truncate_label(current_selection_text, 64)
-		return {
-			text = "Copy / Quote",
-			tone = "accent",
-			title = "Click to copy, or hover for Copy / Quote",
-			command = "plugin.agent-tabs.copy-selection",
-			card = {
-				{
-					id = "sel",
-					label = "Selected",
-					text = preview,
-					actions = {
-						{ id = "copy", label = "Copy" },
-						{ id = "quote", label = "Quote" },
-						{ id = "copy-quote", label = "Copy >" },
 					},
 				},
 			},
@@ -1097,23 +1004,6 @@ tern.on("widget_action", function(ev: WidgetActionEvent, cx: WindowCx)
 			return true
 		end
 	end
-	if ev.widget == "selection-tools" then
-		if ev.act == "copy" then
-			copy_active_selection(cx)
-			return true
-		elseif ev.act == "quote" then
-			quote_active_selection(cx)
-			return true
-		elseif ev.act == "copy-quote" then
-			local sel = cx.session:selection()
-			local text = if sel and sel.text ~= "" then sel.text else current_selection_text
-			if text ~= "" then
-				cx:copy(format_quote_markdown(text))
-				cx:toast("info", "Copied as blockquote")
-			end
-			return true
-		end
-	end
 	return false
 end)
 
@@ -1162,38 +1052,3 @@ end
 
 tern.timer(0, poll)
 
-local function sync_surface_selection(cx: WindowCx, pane: number?, text: string)
-	if not pane then return end
-	pcall(function()
-		if text ~= "" then
-			cx.session:event(pane, { ev = "action", id = "agent.selection", act = "set", value = text })
-		else
-			cx.session:event(pane, { ev = "action", id = "agent.selection", act = "clear" })
-		end
-	end)
-end
-
-local function poll_selection(cx: WindowCx?)
-	if cx then
-		local ok, sel = pcall(function() return cx.session:selection(nil, { max_chars = 4000 }) end)
-		local raw_pane = if ok and sel and type(sel.pane) == "number" then sel.pane else nil
-		local is_agent = if raw_pane then (agent_of_pane[raw_pane] ~= nil) else false
-		local txt = if is_agent and ok and sel and type(sel.text) == "string" then sel.text else ""
-		local pane = if is_agent then raw_pane else nil
-		if txt ~= current_selection_text or pane ~= current_selection_pane then
-			local prev_pane = current_selection_pane
-			current_selection_text = txt
-			current_selection_pane = pane
-			if prev_pane and prev_pane ~= pane then
-				sync_surface_selection(cx, prev_pane, "")
-			end
-			if pane then
-				sync_surface_selection(cx, pane, txt)
-			end
-			tern.chrome.refresh()
-		end
-	end
-	tern.timer(300, poll_selection)
-end
-
-tern.timer(300, poll_selection)

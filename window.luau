@@ -1162,14 +1162,34 @@ end
 
 tern.timer(0, poll)
 
+local function sync_surface_selection(cx: WindowCx, pane: number?, text: string)
+	if not pane then return end
+	pcall(function()
+		if text ~= "" then
+			cx.session:event(pane, { ev = "action", id = "agent.selection", act = "set", value = text })
+		else
+			cx.session:event(pane, { ev = "action", id = "agent.selection", act = "clear" })
+		end
+	end)
+end
+
 local function poll_selection(cx: WindowCx?)
 	if cx then
 		local ok, sel = pcall(function() return cx.session:selection(nil, { max_chars = 4000 }) end)
-		local txt = if ok and sel and type(sel.text) == "string" then sel.text else ""
-		local pane = if ok and sel and type(sel.pane) == "number" then sel.pane else nil
+		local raw_pane = if ok and sel and type(sel.pane) == "number" then sel.pane else nil
+		local is_agent = if raw_pane then (agent_of_pane[raw_pane] ~= nil) else false
+		local txt = if is_agent and ok and sel and type(sel.text) == "string" then sel.text else ""
+		local pane = if is_agent then raw_pane else nil
 		if txt ~= current_selection_text or pane ~= current_selection_pane then
+			local prev_pane = current_selection_pane
 			current_selection_text = txt
 			current_selection_pane = pane
+			if prev_pane and prev_pane ~= pane then
+				sync_surface_selection(cx, prev_pane, "")
+			end
+			if pane then
+				sync_surface_selection(cx, pane, txt)
+			end
 			tern.chrome.refresh()
 		end
 	end

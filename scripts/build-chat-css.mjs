@@ -35,7 +35,7 @@ const PROGRAMS = [
   { program: 'codex', icon: 'codex', color: null },
   { program: 'opencode', icon: 'opencode', color: null },
   { program: 'gemini', icon: 'gemini', color: '#4285f4' },
-  { program: 'copilot', icon: 'copilot', color: null },
+  { program: 'copilot', icon: 'pi', color: null },
   { program: 'cursor-agent', icon: 'cursor', color: null },
 ];
 

@@ -82,8 +82,9 @@ local GENERIC_SHELLS: { [string]: boolean } = {
 local V_ROW = ".nav-group.g-sp-cur .nav-items > div > button.nav-row:nth-of-type(%d)"
 local H_ROW = "#tabbar .tb-tabs > button.tt:nth-of-type(%d)"
 
--- Lazy cache of tinted base64 data URLs for icons/<key>.svg.
+-- Lazy cache of tinted base64 data URLs for icons/<key>.svg (dark and light theme).
 local icon_cache: { [string]: string } = {}
+local icon_cache_light: { [string]: string } = {}
 
 local function tint_svg(raw: string, fill_color: string): string
 	local style_tag = "<style>path,circle,rect,polygon,polyline,ellipse{fill:" .. fill_color .. ";}</style>"
@@ -94,23 +95,37 @@ local function tint_svg(raw: string, fill_color: string): string
 	return out
 end
 
-local function icon_data_url(key: string): string?
-	local cached = icon_cache[key]
+local function icon_data_url_themed(key: string, light: boolean): string?
+	local spec = AGENTS[key]
+	local is_mono = not (spec and spec.color)
+	local cache = if light and is_mono then icon_cache_light else icon_cache
+	local cached = cache[key]
 	if cached then
 		return if cached == "" then nil else cached
 	end
 	local path = "icons/" .. key .. ".svg"
 	local ok, raw = pcall(tern.fs.read, path)
 	if not ok or type(raw) ~= "string" or raw == "" then
-		icon_cache[key] = ""
+		cache[key] = ""
 		return nil
 	end
-	local spec = AGENTS[key]
-	local fill = if spec and spec.color then spec.color else "#e9e9f0"
+	local fill = if spec and spec.color then spec.color elseif light then "#1f2328" else "#e9e9f0"
 	local tinted = tint_svg(raw, fill)
 	local url = "data:image/svg+xml;base64," .. tern.base64.encode(tinted)
-	icon_cache[key] = url
+	cache[key] = url
 	return url
+end
+
+local function icon_data_url(key: string): string?
+	return icon_data_url_themed(key, false)
+end
+
+local function icon_data_url_light(key: string): string?
+	local spec = AGENTS[key]
+	if spec and spec.color then
+		return nil
+	end
+	return icon_data_url_themed(key, true)
 end
 
 local function basename(path: string): string
@@ -167,7 +182,7 @@ local function match_title(title: string?): string?
 		return nil
 	end
 	if string.sub(title, 1, 2) == "\207\128" then
-		return "pi"
+		return "omp"
 	end
 	local lower = string.lower(title)
 	local trimmed = string.match(lower, "^[^%w]*(.*)$") or lower
@@ -237,7 +252,14 @@ local function detect_pane_agent(pane: PaneInfo, acp_agents: { [number]: string 
 			return m
 		end
 	end
-	return match_title(pane.title)
+	local from_title = match_title(pane.title)
+	if from_title then
+		return from_title
+	end
+	if pane.kind == "agent" then
+		return "omp"
+	end
+	return nil
 end
 
 local function acp_session_title(pane: PaneInfo?, agent_key: string): string?
@@ -301,8 +323,7 @@ local function build_icon_rule(position: number, agent_key: string): string
 	end
 	local v = string.format(V_ROW, position)
 	local h = string.format(H_ROW, position)
-
-	return table.concat({
+	local parts = {
 		-- Hide Tern's default glyph/tile children inside .tn-dk-c and horizontal .tn-face
 		string.format(
 			"%s .tn-dk-c > *, %s .tn-dk-c > *, %s .fc .tn-face > * { opacity: 0 !important; }",
@@ -322,7 +343,18 @@ local function build_icon_rule(position: number, agent_key: string): string
 			h,
 			url
 		),
-	}, "\n")
+	}
+	local light_url = icon_data_url_light(agent_key)
+	if light_url then
+		table.insert(parts, string.format(
+			':root:not([data-theme="dark"]) %s .tn-dk-c, :root:not([data-theme="dark"]) %s .tn-dk-c, :root:not([data-theme="dark"]) %s .fc .tn-face { background-image: url("%s") !important; }',
+			v,
+			h,
+			h,
+			light_url
+		))
+	end
+	return table.concat(parts, "\n")
 end
 
 local function normalize_agent_title(title: string): string
@@ -332,6 +364,8 @@ local function normalize_agent_title(title: string): string
 		return "Claude Code"
 	elseif lower == "pi" or lower == "tpi" then
 		return "Pi"
+	elseif lower == "omp" or lower == "oh my pi" or lower == "oh-my-pi" or trimmed == "\207\128" then
+		return "Oh My Pi"
 	elseif lower == "droid" or lower == "tdroid" then
 		return "Droid"
 	elseif lower == "codex" or lower == "tcodex" then
@@ -347,6 +381,7 @@ local function build_topbar_css(title: string, active_pos: number, total_tabs: n
 	local safe_title = css_escape(normalize_agent_title(title))
 	local count_text = string.format("%d / %d", active_pos, total_tabs)
 	local icon_css = ""
+	local light_topbar_css = ""
 	if agent_key then
 		local url = icon_data_url(agent_key)
 		if url then
@@ -359,6 +394,13 @@ local function build_topbar_css(title: string, active_pos: number, total_tabs: n
 	background-position: left center;
 ]],
 				url
+			)
+		end
+		local light_url = icon_data_url_light(agent_key)
+		if light_url then
+			light_topbar_css = string.format(
+				':root:not([data-theme="dark"]) html.tabs-v #tabbar .tb-sp::before, html.tabs-v:not([data-theme="dark"]) #tabbar .tb-sp::before { background-image: url("%s"); }\n',
+				light_url
 			)
 		end
 	end
@@ -403,7 +445,7 @@ html.tabs-v #tabbar .tb-sp::after {
 		safe_title,
 		icon_css,
 		count_text
-	)
+	) .. light_topbar_css
 end
 
 local hide_finished_steps = false
@@ -476,6 +518,10 @@ local function build_agents_widget_rules(agent_keys: { string }): { string }
 			table.insert(rules, string.format('%s { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }', sel))
 			table.insert(rules, string.format('%s .wg-agents-art { background-image: url("%s") !important; background-size: 14px 14px !important; background-repeat: no-repeat !important; background-position: center !important; }', sel, url))
 			table.insert(rules, string.format('%s .wg-agents-art > svg { opacity: 0 !important; }', sel))
+			local light_url = icon_data_url_light(key)
+			if light_url then
+				table.insert(rules, string.format(':root:not([data-theme="dark"]) %s .wg-agents-art { background-image: url("%s") !important; }', sel, light_url))
+			end
 		end
 	end
 	return rules
@@ -718,6 +764,10 @@ local function refresh(cx: WindowCx)
 		if url then
 			table.insert(icon_rules, string.format('.tn-face[data-pane="%d"] { background-image: url("%s") !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; background-position: center !important; }', pane_id, url))
 			table.insert(icon_rules, string.format('.tn-face[data-pane="%d"] > * { opacity: 0 !important; }', pane_id))
+			local light_url = icon_data_url_light(key)
+			if light_url then
+				table.insert(icon_rules, string.format(':root:not([data-theme="dark"]) .tn-face[data-pane="%d"] { background-image: url("%s") !important; }', pane_id, light_url))
+			end
 		end
 	end
 	for _, r in ipairs(build_agents_widget_rules(ordered_agent_keys)) do

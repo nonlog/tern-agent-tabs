@@ -1061,21 +1061,21 @@ end
 tern.timer(0, poll)
 
 -- Chrome/Arc-style icon-only vertical tab rail when Hide side tabs (tabs-auto) is enabled:
--- stays as a 48px icon strip at rest and expands smoothly over #panel on hover/focus.
+-- pixel-locked icon coordinates (0px vertical or horizontal jump when expanding on hover).
 local SIDEBAR_RAIL_CSS = [[
 html.tabs-v.tabs-auto {
-	--vt-strip: 48px !important;
+	--vt-strip: 52px !important;
 }
 html.tabs-v.tabs-auto #sidebar {
 	transform: none !important;
-	width: 48px !important;
-	padding-left: 6px !important;
+	width: 52px !important;
+	padding-left: 8px !important;
 	padding-right: 6px !important;
 	overflow-x: hidden !important;
 	transition:
-		width 0.2s var(--out),
-		background-color 0.2s var(--ease),
-		box-shadow 0.2s var(--ease) !important;
+		width 0.18s var(--out),
+		background-color 0.18s var(--ease),
+		box-shadow 0.18s var(--ease) !important;
 }
 html.tabs-v.tabs-auto #sidebar > * {
 	opacity: 1 !important;
@@ -1083,38 +1083,34 @@ html.tabs-v.tabs-auto #sidebar > * {
 html.tabs-v.tabs-auto #sidebar::after {
 	display: none !important;
 }
-html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-head {
-	height: 8px !important;
-	opacity: 0 !important;
-	padding: 0 !important;
-	overflow: hidden !important;
-	pointer-events: none !important;
+html.tabs-v.tabs-auto #sidebar .nav-head {
+	transition: opacity 0.14s var(--ease) !important;
 }
-html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .tn-vt-find {
-	height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	opacity: 0 !important;
+html.tabs-v.tabs-auto #sidebar .tn-vt-find {
+	transition: opacity 0.14s var(--ease) !important;
+}
+html.tabs-v.tabs-auto #sidebar .nav-row {
+	padding-left: 10px !important;
+	justify-content: flex-start !important;
 	overflow: hidden !important;
+}
+html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-head,
+html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .tn-vt-find {
+	opacity: 0 !important;
 	pointer-events: none !important;
 }
 html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-row {
-	width: 36px !important;
-	height: 34px !important;
-	padding: 0 !important;
-	margin: 0 auto !important;
-	justify-content: center !important;
-	gap: 0 !important;
+	width: 38px !important;
+	padding-right: 10px !important;
 }
 html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-row > :not(.tn-dk):not(.ico) {
-	display: none !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
 }
 html.tabs-v.tabs-auto.tn-vt-out #sidebar,
 html.tabs-v.tabs-auto #sidebar:hover,
 html.tabs-v.tabs-auto #sidebar:focus-within {
 	width: var(--vt-w) !important;
-	padding-left: 10px !important;
-	padding-right: 6px !important;
 	background: var(--pop-bg) !important;
 	-webkit-backdrop-filter: var(--pop-filter) !important;
 	backdrop-filter: var(--pop-filter) !important;

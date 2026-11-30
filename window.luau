@@ -450,13 +450,21 @@ local function build_status_rule(pos: number, status: string): string
 	local h = string.format(H_ROW, pos)
 	local color = if status == "waiting" then "#f59e0b" elseif status == "working" then "#38bdf8" else "#a78bfa"
 	local anim = if status == "unread" then "none" else "atStatusPulse 1.6s ease-in-out infinite"
-	return string.format(
-		'%s .lbl::before, %s .lbl::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%%; margin-right: 6px; vertical-align: middle; background: %s; animation: %s; }',
-		v,
-		h,
-		color,
-		anim
-	)
+	return table.concat({
+		string.format(
+			'%s .lbl::before, %s .lbl::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%%; margin-right: 6px; vertical-align: middle; background: %s; animation: %s; }',
+			v,
+			h,
+			color,
+			anim
+		),
+		string.format(
+			'html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) %s::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%%; background: %s; animation: %s; pointer-events: none; }',
+			v,
+			color,
+			anim
+		),
+	}, "\n")
 end
 
 local function build_agents_widget_rules(agent_keys: { string }): { string }
@@ -1052,3 +1060,68 @@ end
 
 tern.timer(0, poll)
 
+-- Chrome/Arc-style icon-only vertical tab rail when Hide side tabs (tabs-auto) is enabled:
+-- stays as a 48px icon strip at rest and expands smoothly over #panel on hover/focus.
+local SIDEBAR_RAIL_CSS = [[
+html.tabs-v.tabs-auto {
+	--vt-strip: 48px !important;
+}
+html.tabs-v.tabs-auto #sidebar {
+	transform: none !important;
+	width: 48px !important;
+	padding-left: 6px !important;
+	padding-right: 6px !important;
+	overflow-x: hidden !important;
+	transition:
+		width 0.2s var(--out),
+		background-color 0.2s var(--ease),
+		box-shadow 0.2s var(--ease) !important;
+}
+html.tabs-v.tabs-auto #sidebar > * {
+	opacity: 1 !important;
+}
+html.tabs-v.tabs-auto #sidebar::after {
+	display: none !important;
+}
+html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-head {
+	height: 8px !important;
+	opacity: 0 !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	pointer-events: none !important;
+}
+html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .tn-vt-find {
+	height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	opacity: 0 !important;
+	overflow: hidden !important;
+	pointer-events: none !important;
+}
+html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-row {
+	width: 36px !important;
+	height: 34px !important;
+	padding: 0 !important;
+	margin: 0 auto !important;
+	justify-content: center !important;
+	gap: 0 !important;
+}
+html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-row > :not(.tn-dk):not(.ico) {
+	display: none !important;
+}
+html.tabs-v.tabs-auto.tn-vt-out #sidebar,
+html.tabs-v.tabs-auto #sidebar:hover,
+html.tabs-v.tabs-auto #sidebar:focus-within {
+	width: var(--vt-w) !important;
+	padding-left: 10px !important;
+	padding-right: 6px !important;
+	background: var(--pop-bg) !important;
+	-webkit-backdrop-filter: var(--pop-filter) !important;
+	backdrop-filter: var(--pop-filter) !important;
+	box-shadow:
+		0 0 0 0.5px var(--pop-edge),
+		2px 0 4px light-dark(rgb(0 0 0/6%), rgb(0 0 0/30%)),
+		18px 0 48px -16px light-dark(rgb(0 0 0/22%), rgb(0 0 0/55%)) !important;
+}
+]]
+tern.css("sidebar-rail", SIDEBAR_RAIL_CSS)

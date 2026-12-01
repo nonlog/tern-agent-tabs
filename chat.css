@@ -14,6 +14,23 @@
 .sf-main[data-surface="omp.session"] .sf-tool:not([data-role="agent.step-group"]).collapsed > .sf-tool-head .sf-tool-target {
 	display: none !important;
 }
+/* Monocode-inspired subtle tree indentation and single-line Thought preview */
+.sf-main[data-surface="omp.session"] [data-role="agent.turn-work"] > .sf-section-body,
+.sf-main[data-surface="omp.session"] [data-role="agent.turn-work.live"] > .sf-section-body {
+	margin-left: 7px !important;
+	padding-left: 14px !important;
+	border-left: 1px solid color-mix(in srgb, currentColor 13%, transparent) !important;
+}
+.sf-main[data-surface="omp.session"] .sf-tool[data-role="agent.step-group"] > .sf-tool-body {
+	margin-left: 7px !important;
+	padding-left: 12px !important;
+	border-left: 1px solid color-mix(in srgb, currentColor 11%, transparent) !important;
+}
+.sf-main[data-surface="omp.session"] [data-role="omp.thinking"] > .sf-section-head {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
 .sf-main[data-surface="omp.session"] .sf-tool[data-role="agent.step-group"] .sf-tool.collapsed > .sf-tool-head .sf-tool-target {
 	display: inline !important;
 	overflow: hidden;

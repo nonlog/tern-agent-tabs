@@ -472,42 +472,12 @@ end
 
 local WORKSPACE_ROOT = "D:\\Workspace"
 local unseen_done: { [number]: boolean } = {}
-local installed_status_css = ""
 
 local STATUS_PRIORITY: { [string]: number } = {
 	unread = 1,
 	working = 2,
 	waiting = 3,
 }
-
-local STATUS_KEYFRAMES = [[
-@keyframes atStatusPulse {
-	0%, 100% { opacity: 1; transform: scale(1); }
-	50% { opacity: 0.45; transform: scale(0.82); }
-}
-]]
-
-local function build_status_rule(pos: number, status: string): string
-	local v = string.format(V_ROW, pos)
-	local h = string.format(H_ROW, pos)
-	local color = if status == "waiting" then "#f59e0b" elseif status == "working" then "#38bdf8" else "#a78bfa"
-	local anim = if status == "unread" then "none" else "atStatusPulse 1.6s ease-in-out infinite"
-	return table.concat({
-		string.format(
-			'%s .lbl::before, %s .lbl::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%%; margin-right: 6px; vertical-align: middle; background: %s; animation: %s; }',
-			v,
-			h,
-			color,
-			anim
-		),
-		string.format(
-			'html.tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within)):not(:is(.lay-studio, .lay-rail):has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) %s::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%%; background: %s; animation: %s; pointer-events: none; }',
-			v,
-			color,
-			anim
-		),
-	}, "\n")
-end
 
 local function build_agents_widget_rules(agent_keys: { string }): { string }
 	local rules: { string } = {}
@@ -613,7 +583,6 @@ local function refresh(cx: WindowCx)
 	end
 
 	local icon_rules: { string } = {}
-	local status_rules: { string } = {}
 	local session_tab_count = 0
 
 	for _, tab in ipairs(tabs) do
@@ -653,38 +622,15 @@ local function refresh(cx: WindowCx)
 				end
 			end
 
-			local tab_status: string? = nil
-			local best_prio = 0
-			local function consider_pane(pid: number?)
-				if not pid then return end
-				if tab.id == active_tab_id then
-					unseen_done[pid] = nil
+			if tab.id == active_tab_id then
+				if tab.pane then
+					unseen_done[tab.pane] = nil
 				end
-				local st = agent_state_of_pane[pid]
-				local mapped: string? = nil
-				if st == "waiting_input" then
-					mapped = "waiting"
-				elseif st == "working" then
-					mapped = "working"
-				elseif unseen_done[pid] and tab.id ~= active_tab_id then
-					mapped = "unread"
-				end
-				if mapped then
-					local prio = STATUS_PRIORITY[mapped] or 0
-					if prio > best_prio then
-						best_prio = prio
-						tab_status = mapped
+				for pane_id, p in pairs(pane_by_id) do
+					if p.tab == tab.id then
+						unseen_done[pane_id] = nil
 					end
 				end
-			end
-			consider_pane(tab.pane)
-			for pane_id, p in pairs(pane_by_id) do
-				if p.tab == tab.id and pane_id ~= tab.pane then
-					consider_pane(pane_id)
-				end
-			end
-			if tab_status then
-				table.insert(status_rules, build_status_rule(tab.position, tab_status))
 			end
 		end
 	end
@@ -777,12 +723,6 @@ local function refresh(cx: WindowCx)
 	if icon_css ~= installed_icon_css then
 		tern.css("icons", icon_css)
 		installed_icon_css = icon_css
-	end
-
-	local status_css = if #status_rules > 0 then (STATUS_KEYFRAMES .. "\n" .. table.concat(status_rules, "\n")) else ""
-	if status_css ~= installed_status_css then
-		tern.css("status", status_css)
-		installed_status_css = status_css
 	end
 
 	-- 5. Compute top bar CSS for vertical sidebar mode (html.tabs-v).

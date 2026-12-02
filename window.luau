@@ -748,8 +748,8 @@ local function refresh(cx: WindowCx)
 	end
 end
 
-local function prompt_custom_pi_folder(cx: WindowCx, default_cwd: string)
-	cx:prompt({ value = default_cwd, placeholder = "Folder for the new Pi chat", action = "open new chat" })
+local function prompt_custom_agent_folder(cx: WindowCx, default_cwd: string, label: string, launch_cmd: string)
+	cx:prompt({ value = default_cwd, placeholder = "Folder for the new " .. label .. " chat", action = "open new chat" })
 		:next(function(input, _, window)
 			if not input or not window then return end
 			local path = string.match(input, "^%s*(.-)%s*$") or ""
@@ -764,7 +764,7 @@ local function prompt_custom_pi_folder(cx: WindowCx, default_cwd: string)
 						fresh:toast("warn", "Folder not found or unavailable", path)
 						return
 					end
-					fresh.layout:new_tab({ cwd = path, command = "tern acp pi" })
+					fresh.layout:new_tab({ cwd = path, command = launch_cmd })
 				end)
 		end)
 end
@@ -775,76 +775,89 @@ local function normalize_win_path(path: string): string
 	return normalized
 end
 
+local function pick_agent_folder(cx: WindowCx, label: string, launch_cmd: string)
+	local focused = cx.session:focused()
+	local pane = if focused then cx.session:pane(focused) else nil
+	local current_cwd = if pane and pane.cwd and pane.cwd ~= "" then normalize_win_path(pane.cwd) else ""
+	local list_script = "const fs=require('node:fs');const root=process.argv[1];let dirs=[];try{dirs=fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.')).map(d=>d.name).sort((a,b)=>{if(a==='General')return -1;if(b==='General')return 1;return a.localeCompare(b,undefined,{sensitivity:'base'});});}catch{}process.stdout.write(JSON.stringify(dirs));"
+	tern.process.run({ "node", "-e", list_script, "--", WORKSPACE_ROOT }, { timeout_ms = 3000 }, function(result, fresh)
+		if not fresh then return end
+		local items: { PickItem } = {}
+		local seen: { [string]: boolean } = {}
+		if current_cwd ~= "" and absolute_path(current_cwd) then
+			local key = string.lower(current_cwd)
+			seen[key] = true
+			table.insert(items, {
+				label = basename(current_cwd),
+				detail = current_cwd,
+				group = "Current",
+				icon = "folder-open",
+				current = true,
+				path = current_cwd,
+			})
+		end
+		if result.status == 0 and result.stdout and result.stdout ~= "" then
+			local ok, decoded = pcall(tern.json.decode, result.stdout)
+			if ok and type(decoded) == "table" then
+				for _, name in ipairs(decoded) do
+					if type(name) == "string" and name ~= "" then
+						local full = WORKSPACE_ROOT .. "\\" .. name
+						local key = string.lower(full)
+						if not seen[key] then
+							seen[key] = true
+							table.insert(items, {
+								label = name,
+								detail = full,
+								group = WORKSPACE_ROOT,
+								icon = "folder",
+								path = full,
+							})
+						end
+					end
+				end
+			end
+		end
+		table.insert(items, {
+			label = "Custom folder path...",
+			detail = "Enter any absolute folder path",
+			group = "Other",
+			icon = "folder-plus",
+			custom = true,
+		})
+		fresh:pick({
+			placeholder = "Pick a folder for new " .. label .. " chat...",
+			icon = "folder",
+			action = "open " .. label .. " chat",
+			items = items,
+		}):next(function(chosen, _, win)
+			if not chosen or not win then return end
+			if chosen.custom then
+				prompt_custom_agent_folder(win, current_cwd, label, launch_cmd)
+				return
+			end
+			local target = chosen.path
+			if type(target) == "string" and target ~= "" then
+				win.layout:new_tab({ cwd = target, command = launch_cmd })
+			end
+		end)
+	end)
+end
+
+tern.command({
+	id = "omp-in-folder",
+	title = "Oh My Pi: New Chat in Folder",
+	icon = "folder",
+	run = function(cx: WindowCx)
+		pick_agent_folder(cx, "Oh My Pi", "omp")
+	end,
+})
+
 tern.command({
 	id = "pi-in-folder",
 	title = "Pi ACP: New Chat in Folder",
 	icon = "folder",
 	run = function(cx: WindowCx)
-		local focused = cx.session:focused()
-		local pane = if focused then cx.session:pane(focused) else nil
-		local current_cwd = if pane and pane.cwd and pane.cwd ~= "" then normalize_win_path(pane.cwd) else ""
-		local list_script = "const fs=require('node:fs');const root=process.argv[1];let dirs=[];try{dirs=fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.')).map(d=>d.name).sort((a,b)=>{if(a==='General')return -1;if(b==='General')return 1;return a.localeCompare(b,undefined,{sensitivity:'base'});});}catch{}process.stdout.write(JSON.stringify(dirs));"
-		tern.process.run({ "node", "-e", list_script, "--", WORKSPACE_ROOT }, { timeout_ms = 3000 }, function(result, fresh)
-			if not fresh then return end
-			local items: { PickItem } = {}
-			local seen: { [string]: boolean } = {}
-			if current_cwd ~= "" and absolute_path(current_cwd) then
-				local key = string.lower(current_cwd)
-				seen[key] = true
-				table.insert(items, {
-					label = basename(current_cwd),
-					detail = current_cwd,
-					group = "Current",
-					icon = "folder-open",
-					current = true,
-					path = current_cwd,
-				})
-			end
-			if result.status == 0 and result.stdout and result.stdout ~= "" then
-				local ok, decoded = pcall(tern.json.decode, result.stdout)
-				if ok and type(decoded) == "table" then
-					for _, name in ipairs(decoded) do
-						if type(name) == "string" and name ~= "" then
-							local full = WORKSPACE_ROOT .. "\\" .. name
-							local key = string.lower(full)
-							if not seen[key] then
-								seen[key] = true
-								table.insert(items, {
-									label = name,
-									detail = full,
-									group = WORKSPACE_ROOT,
-									icon = "folder",
-									path = full,
-								})
-							end
-						end
-					end
-				end
-			end
-			table.insert(items, {
-				label = "Custom folder path...",
-				detail = "Enter any absolute folder path",
-				group = "Other",
-				icon = "folder-plus",
-				custom = true,
-			})
-			fresh:pick({
-				placeholder = "Pick a folder for new Pi chat...",
-				icon = "folder",
-				action = "open Pi chat",
-				items = items,
-			}):next(function(chosen, _, win)
-				if not chosen or not win then return end
-				if chosen.custom then
-					prompt_custom_pi_folder(win, current_cwd)
-					return
-				end
-				local target = chosen.path
-				if type(target) == "string" and target ~= "" then
-					win.layout:new_tab({ cwd = target, command = "tern acp pi" })
-				end
-			end)
-		end)
+		pick_agent_folder(cx, "Pi", "tern acp pi")
 	end,
 })
 

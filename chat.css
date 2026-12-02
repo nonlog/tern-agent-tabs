@@ -37,6 +37,34 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+/* Clickable workspace folder bar under omp composer (from ~/.omp/agent/extensions/workspace-folder.ts) */
+.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
+	box-sizing: border-box;
+	width: calc(100% - 24px);
+	max-width: var(--rd-composer, 736px);
+	margin: -4px auto 8px !important;
+	padding: 0 8px !important;
+}
+.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"] {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 24px;
+	padding: 0 9px;
+	border-radius: 999px;
+	font: 500 12px/1 var(--sans);
+	color: var(--t3);
+	cursor: pointer;
+	transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"]:hover {
+	background: var(--l1);
+	color: var(--t1);
+}
+.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"] .ico {
+	width: 13px;
+	height: 13px;
+}
 
 
 /* Tab and mobile header agent icons (syncs to remote/mobile clients where window.luau does not run) */

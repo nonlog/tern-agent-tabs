@@ -1,7 +1,7 @@
 schema = 1
 id = "agent-tabs"
 name = "Agent Sidebar & UI"
-version = "0.7.3"
+version = "0.7.4"
 description = "Icon-only sidebar rail with top avatar, 28 agent icons, ACP/agent tab titles, All Agents widget, and shared chat UI styles."
 window = "window.luau"
 styles = ["chat.css"]

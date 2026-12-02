@@ -1,7 +1,7 @@
 schema = 1
 id = "agent-tabs"
-name = "Agent Tab Marks"
-version = "0.6.19"
-description = "Agent and model icons, ACP session titles, active tab title and count, and a compact Pi chat transcript."
+name = "Agent Sidebar & UI"
+version = "0.7.0"
+description = "Icon-only sidebar rail with top avatar, 28 agent icons, tab titles & status dots, All Agents widget, and shared chat UI styles."
 window = "window.luau"
 styles = ["chat.css"]

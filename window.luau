@@ -1,5 +1,5 @@
 --!strict
--- Agent Tab Marks (agent-tabs)
+-- Agent Sidebar & UI (agent-tabs)
 --
 -- 1. Agent tab icons: 28 coding agent SVG marks (herdr-radar set + droid) rendered crisply at
 --    full size (16px, transparent background, no dark card/mask) on both vertical sidebar and
@@ -501,7 +501,7 @@ local function build_status_rule(pos: number, status: string): string
 			anim
 		),
 		string.format(
-			'html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) %s::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%%; background: %s; animation: %s; pointer-events: none; }',
+			'html.tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within)):not(:is(.lay-studio, .lay-rail):has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) %s::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%%; background: %s; animation: %s; pointer-events: none; }',
 			v,
 			color,
 			anim
@@ -1111,7 +1111,10 @@ end
 tern.timer(0, poll)
 
 -- Chrome/Arc-style icon-only vertical tab rail when Hide side tabs (tabs-auto) is enabled:
--- pixel-locked icon coordinates (0px vertical or horizontal jump when expanding on hover).
+-- 1. Shows the user's avatar (.tn-peers) centered at the top of the 52px rail at rest.
+-- 2. Coordinates #sidebar and #tabbar together in Studio & Rail layouts (disabling WebView2
+--    HTCAPTION drag capture inside #tabbar so hovering anywhere on the rail or header reliably
+--    expands both #sidebar and #tabbar with zero missing top buttons and 0px icon jump).
 local SIDEBAR_RAIL_CSS = [[
 html.tabs-v.tabs-auto {
 	--vt-strip: 52px !important;
@@ -1133,9 +1136,21 @@ html.tabs-v.tabs-auto #sidebar > * {
 html.tabs-v.tabs-auto #sidebar::after {
 	display: none !important;
 }
-html.tabs-v.tabs-auto #sidebar .nav-head {
-	transition: opacity 0.14s var(--ease) !important;
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar .tn-peers:not([hidden]))::before,
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:has(#tabbar .tn-peers:not([hidden])) #sidebar::before {
+	content: "";
+	position: absolute;
+	left: 17px;
+	width: 20px;
+	top: calc(var(--tn-bar) / var(--tn-zoom, 1) + 10px);
+	height: 1px;
+	border-radius: 1px;
+	background: var(--l2);
+	opacity: 1;
+	pointer-events: none;
+	transition: opacity 0.14s var(--ease);
 }
+html.tabs-v.tabs-auto #sidebar .nav-head,
 html.tabs-v.tabs-auto #sidebar .tn-vt-find {
 	transition: opacity 0.14s var(--ease) !important;
 }
@@ -1144,22 +1159,75 @@ html.tabs-v.tabs-auto #sidebar .nav-row {
 	justify-content: flex-start !important;
 	overflow: hidden !important;
 }
-html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-head,
-html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .tn-vt-find {
+
+/* Studio & Rail top header (#tabbar): disable WebView2 titlebar drag capture inside the sidebar cap
+   so pointer hover is never swallowed by Win32 HTCAPTION (#tn-band still drags across the rest of the window). */
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar {
+	transform: none !important;
+	opacity: 1 !important;
+	pointer-events: auto !important;
+	-webkit-app-region: no-drag !important;
+	transition:
+		width 0.18s var(--out),
+		padding 0.18s var(--out),
+		opacity 0.14s var(--ease) !important;
+}
+
+/* Collapsed 52px rail state (neither .tn-vt-out nor hovered/focused/menu-open) */
+html.tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within)):not(:is(.lay-studio, .lay-rail):has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #sidebar .nav-head,
+html.tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within)):not(:is(.lay-studio, .lay-rail):has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #sidebar .tn-vt-find {
 	opacity: 0 !important;
 	pointer-events: none !important;
 }
-html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-row {
+html.tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within)):not(:is(.lay-studio, .lay-rail):has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #sidebar .nav-row {
 	width: 38px !important;
 	padding-right: 10px !important;
 }
-html.tabs-v.tabs-auto:not(.tn-vt-out) #sidebar:not(:hover):not(:focus-within) .nav-row > :not(.tn-dk):not(.ico) {
+html.tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within)):not(:is(.lay-studio, .lay-rail):has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #sidebar .nav-row > :not(.tn-dk):not(.ico) {
 	opacity: 0 !important;
 	pointer-events: none !important;
 }
-html.tabs-v.tabs-auto.tn-vt-out #sidebar,
-html.tabs-v.tabs-auto #sidebar:hover,
-html.tabs-v.tabs-auto #sidebar:focus-within {
+html.lay-studio.tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #sidebar .tn-ib-foot {
+	margin-left: 5px !important;
+}
+
+/* Collapsed 52px rail top avatar in Studio & Rail */
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #tabbar {
+	width: 52px !important;
+	padding-left: 8px !important;
+	padding-right: 6px !important;
+	justify-content: center !important;
+}
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #tabbar .tb-in {
+	flex: 0 0 38px !important;
+	width: 38px !important;
+	justify-content: center !important;
+	align-items: center !important;
+	gap: 0 !important;
+}
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #tabbar .tb-in > :not(.tn-peers) {
+	display: none !important;
+}
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #tabbar .tn-peers:not([hidden]) {
+	margin: 0 auto !important;
+	padding: 0 !important;
+	width: 32px !important;
+	height: 32px !important;
+	min-width: 0 !important;
+	justify-content: center !important;
+	border-radius: 9px !important;
+}
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #tabbar .tn-peers > .tn-peer-av {
+	width: 22px !important;
+	height: 22px !important;
+}
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:not(.tn-vt-out):not(:has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #tabbar .tn-peers > :not(.tn-me):not(:first-child) {
+	display: none !important;
+}
+
+/* Expanded state: both #sidebar and #tabbar open synchronously with zero missing top controls */
+html.tabs-v.tabs-auto:is(.tn-vt-out, :has(#sidebar:hover, #sidebar:focus-within)) #sidebar,
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"]) #sidebar {
 	width: var(--vt-w) !important;
 	background: var(--pop-bg) !important;
 	-webkit-backdrop-filter: var(--pop-filter) !important;
@@ -1168,6 +1236,16 @@ html.tabs-v.tabs-auto #sidebar:focus-within {
 		0 0 0 0.5px var(--pop-edge),
 		2px 0 4px light-dark(rgb(0 0 0/6%), rgb(0 0 0/30%)),
 		18px 0 48px -16px light-dark(rgb(0 0 0/22%), rgb(0 0 0/55%)) !important;
+}
+html.tabs-v.tabs-auto:is(.tn-vt-out, :has(#sidebar:hover, #sidebar:focus-within)) #sidebar::before,
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:has(#tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"]) #sidebar::before {
+	opacity: 0 !important;
+}
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto:is(.tn-vt-out, :has(#sidebar:hover, #sidebar:focus-within, #tabbar:hover, #tabbar:focus-within, #tabbar .tb-add.open, #tabbar .tn-peers[aria-expanded="true"])) #tabbar {
+	width: var(--vt-w) !important;
+	transform: none !important;
+	opacity: 1 !important;
+	pointer-events: auto !important;
 }
 ]]
 tern.css("sidebar-rail", SIDEBAR_RAIL_CSS)

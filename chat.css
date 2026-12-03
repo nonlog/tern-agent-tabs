@@ -79,6 +79,15 @@
 .sf-dock.sf-folded[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
 	display: none !important;
 }
+@media (max-width: 640px) {
+	.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
+		height: auto !important;
+		margin: 4px auto 4px !important;
+		padding: 0 14px !important;
+		justify-content: flex-start !important;
+		pointer-events: auto !important;
+	}
+}
 
 
 /* Tab and mobile header agent icons (syncs to remote/mobile clients where window.luau does not run) */

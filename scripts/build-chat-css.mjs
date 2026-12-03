@@ -122,6 +122,15 @@ parts.push([
   '.sf-dock.sf-folded[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {',
   '\tdisplay: none !important;',
   '}',
+  '@media (max-width: 640px) {',
+  '\t.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {',
+  '\t\theight: auto !important;',
+  '\t\tmargin: 4px auto 4px !important;',
+  '\t\tpadding: 0 14px !important;',
+  '\t\tjustify-content: flex-start !important;',
+  '\t\tpointer-events: auto !important;',
+  '\t}',
+  '}',
   '',
 ].join('\n'));
 

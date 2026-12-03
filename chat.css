@@ -37,33 +37,47 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-/* Clickable workspace folder bar under omp composer (from ~/.omp/agent/extensions/workspace-folder.ts) */
+/* Inline workspace folder pill inside omp composer bar (from ~/.omp/agent/extensions/workspace-folder.ts) */
 .sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
+	position: relative;
+	z-index: 2;
 	box-sizing: border-box;
 	width: calc(100% - 24px);
 	max-width: var(--rd-composer, 736px);
-	margin: -4px auto 8px !important;
-	padding: 0 8px !important;
+	height: 28px;
+	margin: -47px auto 19px !important;
+	padding: 0 54px 0 14px !important;
+	justify-content: flex-end !important;
+	pointer-events: none !important;
 }
 .sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"] {
+	pointer-events: auto !important;
 	display: inline-flex;
 	align-items: center;
-	gap: 5px;
-	height: 24px;
-	padding: 0 9px;
+	flex: none;
+	gap: 6px;
+	height: 28px;
+	padding: 0 10px;
 	border-radius: 999px;
+	background: none;
+	box-shadow: inset 0 0 0 1px var(--l2);
 	font: 500 12px/1 var(--sans);
-	color: var(--t3);
+	color: var(--t2);
+	white-space: nowrap;
 	cursor: pointer;
-	transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
+	transition: background-color 0.14s var(--ease), box-shadow 0.14s var(--ease), color 0.14s var(--ease);
 }
 .sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"]:hover {
 	background: var(--l1);
+	box-shadow: inset 0 0 0 1px var(--l3);
 	color: var(--t1);
 }
 .sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"] .ico {
 	width: 13px;
 	height: 13px;
+}
+.sf-dock.sf-folded[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
+	display: none !important;
 }
 
 

@@ -1121,6 +1121,20 @@ html.tabs-v.tabs-auto #sidebar .nav-row > :not(.tn-dk):not(.ico) {
 html.lay-studio.tabs-v.tabs-auto #sidebar .tn-ib-foot {
 	margin-left: 5px !important;
 }
+html.tabs-v.tabs-auto #sidebar :is(.tn-up, .tn-kick) {
+	width: 28px !important;
+	height: 28px !important;
+	padding: 0 !important;
+	margin-left: 5px !important;
+	gap: 0 !important;
+	justify-content: center !important;
+	overflow: hidden !important;
+	font-size: 0 !important;
+	border-radius: 8px !important;
+}
+html.tabs-v.tabs-auto #sidebar :is(.tn-up, .tn-kick) > :not(.ico) {
+	display: none !important;
+}
 
 /* Base collapsed 52px top avatar in Studio & Rail */
 html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar {
@@ -1197,6 +1211,19 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~
 	}
 	.tn-ib-foot {
 		margin-left: 0 !important;
+	}
+	:is(.tn-up, .tn-kick) {
+		width: auto !important;
+		height: 24px !important;
+		padding: 0 10px 0 8px !important;
+		margin-left: 4px !important;
+		gap: 6px !important;
+		justify-content: flex-start !important;
+		font-size: 12px !important;
+		border-radius: 999px !important;
+	}
+	:is(.tn-up, .tn-kick) > :not(.ico) {
+		display: inline !important;
 	}
 }
 

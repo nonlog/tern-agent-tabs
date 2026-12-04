@@ -1124,10 +1124,10 @@ html.lay-studio.tabs-v.tabs-auto #sidebar .tn-ib-foot {
 html.tabs-v.tabs-auto #sidebar :is(.tn-up, .tn-kick) {
 	width: 28px !important;
 	height: 28px !important;
-	padding: 0 !important;
+	padding: 0 7px !important;
 	margin-left: 5px !important;
 	gap: 0 !important;
-	justify-content: center !important;
+	justify-content: flex-start !important;
 	overflow: hidden !important;
 	font-size: 0 !important;
 	border-radius: 8px !important;
@@ -1209,14 +1209,11 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~
 		opacity: 1 !important;
 		pointer-events: auto !important;
 	}
-	.tn-ib-foot {
-		margin-left: 0 !important;
-	}
 	:is(.tn-up, .tn-kick) {
 		width: auto !important;
-		height: 24px !important;
-		padding: 0 10px 0 8px !important;
-		margin-left: 4px !important;
+		height: 28px !important;
+		padding: 0 10px 0 7px !important;
+		margin-left: 5px !important;
 		gap: 6px !important;
 		justify-content: flex-start !important;
 		font-size: 12px !important;

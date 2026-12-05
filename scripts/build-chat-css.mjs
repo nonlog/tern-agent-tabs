@@ -30,7 +30,7 @@ const MODELS = [
 const PROGRAMS = [
   { program: 'omp', icon: 'omp', color: null },
   { program: 'pi', icon: 'pi', color: null },
-  { program: 'agent', icon: 'droid', color: '#ef6a37' },
+  { program: 'agent', icon: 'pi', color: null },
   { program: 'claude', icon: 'claude', color: '#d97757' },
   { program: 'codex', icon: 'codex', color: null },
   { program: 'opencode', icon: 'opencode', color: null },
@@ -175,6 +175,19 @@ for (const p of PROGRAMS) {
     parts.push(':root:not([data-theme="dark"]) :is(.tn-dk-c, .tn-face)[data-program="' + p.program + '"] {\n\tbackground-image: ' + svgUrl(p.icon, LIGHT_MONO) + ' !important;\n}');
   }
 }
+
+// Distinguish tdroid vs tpi on remote/mobile via settings.json program_icons data-icon tag
+parts.push([
+  ':is(.tn-dk-c, .tn-face)[data-program="agent"][data-icon="cpu"] {',
+  '\tbackground-image: ' + svgUrl('droid', '#ef6a37') + ' !important;',
+  '}',
+  ':is(.tn-dk-c, .tn-face)[data-program="agent"][data-icon="sparkle"] {',
+  '\tbackground-image: ' + svgUrl('pi', DARK_MONO) + ' !important;',
+  '}',
+  ':root:not([data-theme="dark"]) :is(.tn-dk-c, .tn-face)[data-program="agent"][data-icon="sparkle"] {',
+  '\tbackground-image: ' + svgUrl('pi', LIGHT_MONO) + ' !important;',
+  '}',
+].join('\n'));
 
 const allTitleSels = MODELS.flatMap((m) => m.titles.flatMap((t) => ['[title^="Model: ' + t + '"]', '[title^="Model: www/' + t + '"]']));
 parts.push([

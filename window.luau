@@ -1238,12 +1238,21 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~
 		width: auto !important;
 		justify-content: flex-start !important;
 	}
-	.tb-in > .tn-session-tab:not([hidden]),
-	.tb-in > .tb-add:not([hidden]) {
+	.tb-in > .tn-session-tab:not([hidden]) {
 		display: inline-flex !important;
+	}
+	.tb-in > .tb-add:not([hidden]) {
+		display: grid !important;
+		place-items: center !important;
 	}
 	.tb-in > .tb-blocks:not([hidden]) {
 		display: flex !important;
+		left: 8px !important;
+		right: 8px !important;
+		justify-content: center !important;
+	}
+	.tb-in > .tb-blocks.open:not([hidden]) {
+		background: var(--raise) !important;
 	}
 	.tn-peers:not([hidden]) {
 		margin: 0 0 0 2px !important;
@@ -1271,6 +1280,13 @@ html.lay-studio.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:focus-
 	.tb-in > .tb-files:not([hidden]) {
 		display: inline-flex !important;
 	}
+}
+html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto.tn-vt-out #tabbar,
+html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #tabbar:is(:hover, :focus-within),
+html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #tabbar:has(> .tb-in > .tb-add.open, > .tb-in > .tn-peers[aria-expanded="true"]),
+html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #sidebar:is(:hover, :focus-within) ~ #tabbar,
+html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:focus-within) {
+	padding: 0 10px !important;
 }
 html.lay-rail.tabs-v.tabs-auto.tn-vt-out #tabbar,
 html.lay-rail.tabs-v.tabs-auto #tabbar:is(:hover, :focus-within),

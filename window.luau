@@ -182,7 +182,7 @@ local function match_title(title: string?): string?
 		return nil
 	end
 	if string.sub(title, 1, 2) == "\207\128" then
-		return "omp"
+		return "pi"
 	end
 	local lower = string.lower(title)
 	local trimmed = string.match(lower, "^[^%w]*(.*)$") or lower
@@ -362,9 +362,9 @@ local function normalize_agent_title(title: string): string
 	local lower = string.lower(trimmed)
 	if lower == "claude" or lower == "tclaude" or lower == "claude code" then
 		return "Claude Code"
-	elseif lower == "pi" or lower == "tpi" then
+	elseif lower == "pi" or lower == "tpi" or trimmed == "\207\128" then
 		return "Pi"
-	elseif lower == "omp" or lower == "oh my pi" or lower == "oh-my-pi" or trimmed == "\207\128" then
+	elseif lower == "omp" or lower == "oh my pi" or lower == "oh-my-pi" then
 		return "Oh My Pi"
 	elseif lower == "droid" or lower == "tdroid" then
 		return "Droid"

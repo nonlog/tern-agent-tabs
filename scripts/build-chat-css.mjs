@@ -35,7 +35,7 @@ const PROGRAMS = [
   { program: 'codex', icon: 'codex', color: null },
   { program: 'opencode', icon: 'opencode', color: null },
   { program: 'gemini', icon: 'gemini', color: '#4285f4' },
-  { program: 'copilot', icon: 'pi', color: null },
+  { program: 'copilot', icon: 'droid', color: '#ef6a37' },
   { program: 'cursor-agent', icon: 'cursor', color: null },
 ];
 
@@ -50,7 +50,11 @@ parts.push([
   '\tpadding: 0 10px !important;',
   '}',
   '',
-  '.sf-dock.sf-folded [data-role="agent.composer.effort"] { display: none !important; }',
+  '.sf-dock.sf-folded [data-role="agent.composer.effort"],',
+  '.sf-dock.sf-folded [data-role="agent.composer.folder"],',
+  '.sf-folded [data-role="agent.composer.effort"],',
+  '.sf-folded [data-role="agent.composer.folder"] { display: none !important; }',
+  '.sf-row[data-role="omp.composer.bar"] > [data-role="omp.composer.model"] > .sf-text { line-height: 1.35 !important; padding: 2px 0; }',
   '',
   '/* Inline workspace folder pill inside omp composer bar (from ~/.omp/agent/extensions/workspace-folder.ts) */',
   '.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {',

@@ -45,4 +45,7 @@ test("Stencil CSS sheets avoid nested :has(), root html/body :has(), and color-m
 
 	assert.match(railCss, /html\.tabs-v\.tabs-auto\.tn-vt-out #sidebar/);
 	assert.match(railCss, /html\.tabs-v\.tabs-auto #sidebar:is\(:hover, :focus-within\)/);
+	assert.match(railCss, /\.tb-in > \.tb-lead\s*\{\s*display:\s*contents !important;/);
+	assert.match(railCss, /\.tb-in > :not\(\.tn-peers\):not\(\.tb-lead\)/);
+	assert.equal(/\.tb-in > \.tn-session-tab/.test(railCss), false, "must match .tn-session-tab inside .tb-lead wrapper");
 });

@@ -324,6 +324,14 @@ local function build_icon_rule(position: number, agent_key: string): string
 	local v = string.format(V_ROW, position)
 	local h = string.format(H_ROW, position)
 	local parts = {
+		-- Hide secondary deck cards (.d1/.d2) in split tabs so transparent agent SVGs never double-stack
+		string.format(
+			"%s .tn-dk-c.d1, %s .tn-dk-c.d2, %s .tn-dk-c.d1, %s .tn-dk-c.d2 { display: none !important; }",
+			v,
+			v,
+			h,
+			h
+		),
 		-- Hide Tern's default glyph/tile children inside .tn-dk-c and horizontal .tn-face
 		string.format(
 			"%s .tn-dk-c > *, %s .tn-dk-c > *, %s .fc .tn-face > * { opacity: 0 !important; }",
@@ -333,7 +341,7 @@ local function build_icon_rule(position: number, agent_key: string): string
 		),
 		-- Crisp, bare, full-size SVG mark (herdr-radar style: no dark square card, no shadow, no mask)
 		string.format(
-			'%s .tn-dk-c, %s .tn-dk-c { left: 0 !important; top: 0 !important; width: 18px !important; height: 18px !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; background-image: url("%s") !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; background-position: center !important; }',
+			'%s .tn-dk-c:not(.d1):not(.d2), %s .tn-dk-c:not(.d1):not(.d2) { left: 0 !important; top: 0 !important; width: 18px !important; height: 18px !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; background-image: url("%s") !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; background-position: center !important; }',
 			v,
 			h,
 			url

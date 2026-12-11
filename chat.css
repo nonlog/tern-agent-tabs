@@ -113,6 +113,20 @@
 	height: 100% !important;
 }
 
+.tn-dk-c:is(.d1, .d2):is(
+	[data-program="omp"],
+	[data-program="pi"],
+	[data-program="agent"],
+	[data-program="claude"],
+	[data-program="codex"],
+	[data-program="opencode"],
+	[data-program="gemini"],
+	[data-program="copilot"],
+	[data-program="cursor-agent"]
+) {
+	display: none !important;
+}
+
 :is(.tn-dk-c, .tn-face):is(
 	[data-program="omp"],
 	[data-program="pi"],

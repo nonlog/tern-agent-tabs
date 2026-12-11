@@ -13,6 +13,11 @@
 .sf-folded [data-role="agent.composer.folder"] { display: none !important; }
 .sf-row[data-role="omp.composer.bar"] > [data-role="omp.composer.model"] > .sf-text { line-height: 1.35 !important; padding: 2px 0; }
 
+/* Hide Tern's native .sf-place cwd text in omp composer bar (replaced by clickable agent.omp.folder pill) */
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place {
+	display: none !important;
+}
+
 /* Inline workspace folder pill inside omp composer bar (from ~/.omp/agent/extensions/workspace-folder.ts) */
 .sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
 	position: relative;
@@ -21,7 +26,7 @@
 	width: calc(100% - 24px);
 	max-width: var(--rd-composer, 736px);
 	height: 28px;
-	margin: -47px auto 19px !important;
+	margin: -53px auto 25px !important;
 	padding: 0 54px 0 14px !important;
 	justify-content: flex-end !important;
 	pointer-events: none !important;

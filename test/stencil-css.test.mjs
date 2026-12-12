@@ -42,6 +42,9 @@ test("Stencil CSS sheets avoid nested :has(), root html/body :has(), and color-m
 
 	assert.equal(/color-mix\([^;{}]*currentColor/i.test(chatCss), false, "Stencil rejects currentColor inside color-mix()");
 	assert.equal(/color-mix\([^;{}]*currentColor/i.test(railCss), false, "Stencil rejects currentColor inside color-mix()");
+	assert.ok(Buffer.byteLength(chatCss, "utf8") < 256 * 1024, "chat.css must stay under Tern 256 KiB manifest style limit");
+	const selectorHeaders = chatCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}");
+	assert.equal(/\s~\s/.test(selectorHeaders), false, "Stencil rejects subsequent-sibling ~ combinator");
 
 	assert.match(railCss, /html\.tabs-v\.tabs-auto\.tn-vt-out #sidebar/);
 	assert.match(railCss, /html\.tabs-v\.tabs-auto #sidebar:is\(:hover, :focus-within\)/);

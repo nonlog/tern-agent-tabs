@@ -75,7 +75,7 @@ parts.push([
   '.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place > :is(.sf-place-dir, .sf-place-sep) {',
   '\tdisplay: none !important;',
   '}',
-  '.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > [data-role="agent.composer.folder"] ~ .sf-place {',
+  '.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"]:has(> [data-role="agent.composer.folder"]) > .sf-place {',
   '\tdisplay: none !important;',
   '}',
   '.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place:hover {',
@@ -91,6 +91,59 @@ parts.push([
   '\tdisplay: none !important;',
   '}',
 ].join('\n'));
+
+// Work-fold & intermediate progress lifecycle (shared across omp and Tagents):
+// 1. Live turn ("Working >"): keep all intermediate progress notes (omp.assistant.progress.live)
+//    visible inside the single Working run so "+N" never swallows them mid-turn.
+// 2. Finished turn ("Worked for ... >"):
+//    - Closed (:not(.open)): fold ALL steps (.sf-work-more, .sf-work-line, .sf-work-open, and
+//      settled omp.assistant.progress notes) cleanly into the single "Worked for ... >" header.
+//    - Open (.open): expand all steps AND settled omp.assistant.progress notes in chronological order.
+{
+  const W_STEP = '[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)';
+  const MAX_TAIL_HOPS = 12;
+  const nowBranches = [];
+  for (let k = 0; k < MAX_TAIL_HOPS; k++) {
+    nowBranches.push('+' + Array(k).fill(W_STEP + '+').join('') + '.sf-work-now');
+  }
+  const H_CLOSED = '.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer))';
+  const B_CLOSED =
+    '.sf-region.sf-main > :not(.sf-work-line) + .sf-work:not([data-role^="omp.assistant.progress"]):not(.sf-work-now):not(:has(' +
+    nowBranches.join(',') +
+    '))';
+  let nestedFold = '';
+  for (let k = MAX_TAIL_HOPS - 1; k >= 0; k--) {
+    nestedFold = '& + ' + W_STEP + ' {\n\tdisplay: none !important;\n' + (nestedFold ? nestedFold + '\n' : '') + '}';
+  }
+  parts.push([
+    '/* Suppress repeated spine avatar badges on intermediate progress notes inside a work run */',
+    '.sf-chat-spine.sf-main > [data-role^="omp.assistant.progress"] > .sf-md::before,',
+    '.sf-chat-spine.sf-main > [data-role^="omp.assistant.progress"] > .sf-md::after {',
+    '\tcontent: none !important;',
+    '\tdisplay: none !important;',
+    '}',
+    '',
+    '/* Live turn: keep intermediate progress notes visible inside "Working >" */',
+    '.sf-region.sf-main > .sf-folded[data-role="omp.assistant.progress.live"] {',
+    '\tdisplay: flex !important;',
+    '\tmargin-top: calc(4px - var(--sf-work-gap)) !important;',
+    '\tmargin-bottom: 2px !important;',
+    '}',
+    '',
+    '/* Expanded finished turn (.sf-work-head.open): unfold settled intermediate progress notes */',
+    '.sf-region.sf-main > .sf-work-line + .sf-work + .sf-folded[data-role="omp.assistant.progress"],',
+    '.sf-region.sf-main > .sf-work-line + .sf-work + [data-role="omp.assistant.progress"] + .sf-folded[data-role="omp.assistant.progress"],',
+    '.sf-region.sf-main > .sf-work-line + .sf-work + [data-role="omp.assistant.progress"] + [data-role="omp.assistant.progress"] + .sf-folded[data-role="omp.assistant.progress"] {',
+    '\tdisplay: flex !important;',
+    '\tmargin-top: calc(4px - var(--sf-work-gap)) !important;',
+    '\tmargin-bottom: 2px !important;',
+    '}',
+    '',
+    '/* Collapsed finished turn (.sf-work-head:not(.open)): fold all tool/thought lines and progress notes under "Worked for ... >" */',
+    H_CLOSED + ' {\n' + nestedFold + '\n}',
+    B_CLOSED + ' {\n' + nestedFold + '\n}',
+  ].join('\n'));
+}
 
 const progList = PROGRAMS.map((p) => '[data-program="' + p.program + '"]').join(',\n\t');
 parts.push([

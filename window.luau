@@ -177,14 +177,32 @@ local function match_command(text: string?): string?
 	return best_key
 end
 
+local function strip_admin_prefix(title: string): string
+	local s = string.match(title, "^%s*(.-)%s*$") or title
+	-- Windows ConPTY / OpenConsole prepends localized "Administrator: " when elevated.
+	local lower = string.lower(s)
+	if string.sub(lower, 1, 14) == "administrator:" then
+		s = string.match(string.sub(s, 15), "^%s*(.*)$") or ""
+	elseif string.sub(s, 1, 10) == "\231\174\161\231\144\134\229\145\152:" then
+		s = string.match(string.sub(s, 11), "^%s*(.*)$") or ""
+	elseif string.sub(s, 1, 12) == "\231\174\161\231\144\134\229\145\152\239\188\154" then
+		s = string.match(string.sub(s, 13), "^%s*(.*)$") or ""
+	end
+	return s
+end
+
 local function match_title(title: string?): string?
 	if not title or title == "" then
 		return nil
 	end
-	if string.sub(title, 1, 2) == "\207\128" then
+	local cleaned = strip_admin_prefix(title)
+	if cleaned == "" then
+		return nil
+	end
+	if string.sub(cleaned, 1, 2) == "\207\128" then
 		return "pi"
 	end
-	local lower = string.lower(title)
+	local lower = string.lower(cleaned)
 	local trimmed = string.match(lower, "^[^%w]*(.*)$") or lower
 
 	local first_word = string.match(trimmed, "^([%w%-]+)")
@@ -213,10 +231,14 @@ local function from_program(title: string?): boolean
 	if not title or title == "" then
 		return true
 	end
-	if string.find(title, "[\\/]") ~= nil then
+	local cleaned = strip_admin_prefix(title)
+	if cleaned == "" then
 		return true
 	end
-	local lower = string.lower(title)
+	if string.find(cleaned, "[\\/]") ~= nil then
+		return true
+	end
+	local lower = string.lower(cleaned)
 	if string.match(lower, "%.exe$") ~= nil or string.match(lower, "%.com$") ~= nil then
 		return true
 	end
@@ -263,7 +285,7 @@ local function detect_pane_agent(pane: PaneInfo, acp_agents: { [number]: string 
 end
 
 local function acp_session_title(pane: PaneInfo?, agent_key: string): string?
-	local raw = if pane and pane.title then string.match(pane.title, "^%s*(.-)%s*$") else nil
+	local raw = if pane and pane.title then strip_admin_prefix(pane.title) else nil
 	if not raw or raw == "" or absolute_path(raw) then
 		return nil
 	end
@@ -307,12 +329,19 @@ tern.chrome.tab_title(function(tab: TabInfo): string?
 	if planned then
 		return planned
 	end
-	if not from_program(tab.title) then
+	local cleaned = if tab.title and tab.title ~= "" then strip_admin_prefix(tab.title) else nil
+	if not from_program(cleaned) then
+		if cleaned and cleaned ~= "" and cleaned ~= tab.title then
+			return cleaned
+		end
 		return nil
 	end
 	local agent = agent_of_pane[tab.pane]
 	if agent then
 		return format_agent_title(agent, nil, tab.cwd)
+	end
+	if cleaned and cleaned ~= "" and cleaned ~= tab.title then
+		return if tab.cwd and tab.cwd ~= "" then basename(tab.cwd) else cleaned
 	end
 	return nil
 end)
@@ -367,7 +396,7 @@ local function build_icon_rule(position: number, agent_key: string): string
 end
 
 local function normalize_agent_title(title: string): string
-	local trimmed = string.match(title, "^%s*(.-)%s*$") or title
+	local trimmed = strip_admin_prefix(title)
 	local lower = string.lower(trimmed)
 	if lower == "claude" or lower == "tclaude" or lower == "claude code" then
 		return "Claude Code"
@@ -380,7 +409,7 @@ local function normalize_agent_title(title: string): string
 	elseif lower == "codex" or lower == "tcodex" then
 		return "Codex"
 	end
-	return title
+	return trimmed
 end
 
 local function build_topbar_css(title: string, active_pos: number, total_tabs: number, agent_key: string?): string
@@ -513,25 +542,20 @@ local function refresh(cx: WindowCx)
 	local acp_agents: { [number]: string } = {}
 	local agent_state_of_pane: { [number]: string } = {}
 	local ordered_agent_keys: { string } = {}
-	for _, info in ipairs(cx.agents:list()) do
+	local agent_list = cx.agents:list()
+	for _, info in ipairs(agent_list) do
 		agent_state_of_pane[info.pane] = info.state
 		if info.state == "working" or info.state == "waiting_input" then
 			unseen_done[info.pane] = nil
 		end
 		local key = match_command(info.command)
-		local resolved_key = key or agent_of_pane[info.pane]
 		if key then
 			acp_agents[info.pane] = key
-		end
-		table.insert(ordered_agent_keys, resolved_key or "")
-		if info.pane == focused_pane and key == "pi" then
-			focused_pi_idle = info.state == "idle"
 		end
 	end
 	if focused_pane then
 		unseen_done[focused_pane] = nil
 	end
-	set_finished_steps(hide_finished_steps and focused_pi_idle)
 
 	-- 2. Detect agent per pane across all panes (ACP + shell-hosted + direct agent binaries).
 	local next_agent_of_pane: { [number]: string } = {}
@@ -548,6 +572,14 @@ local function refresh(cx: WindowCx)
 			next_agent_of_pane[pane_id] = key
 		end
 	end
+	for _, info in ipairs(agent_list) do
+		local resolved_key = acp_agents[info.pane] or next_agent_of_pane[info.pane] or agent_of_pane[info.pane]
+		table.insert(ordered_agent_keys, resolved_key or "")
+		if info.pane == focused_pane and resolved_key == "pi" then
+			focused_pi_idle = info.state == "idle"
+		end
+	end
+	set_finished_steps(hide_finished_steps and focused_pi_idle)
 	agent_of_pane = next_agent_of_pane
 
 	-- 3. Identify active tab & current session.
@@ -612,11 +644,22 @@ local function refresh(cx: WindowCx)
 			agent_of_tab[tab.id] = agent
 		end
 
-		if agent and agent_pane and (not tab.name or tab.name == "") then
-			local is_acp = acp_agents[agent_pane] ~= nil
-			local name = if is_acp then acp_session_title(pane_by_id[agent_pane], agent) else nil
-			if is_acp or from_program(tab.title) then
-				local formatted = format_agent_title(agent, name, tab.cwd)
+		if not tab.name or tab.name == "" then
+			local cleaned_tab_title = if tab.title and tab.title ~= "" then strip_admin_prefix(tab.title) else ""
+			if agent and agent_pane then
+				local is_acp = acp_agents[agent_pane] ~= nil
+				local name = if is_acp then acp_session_title(pane_by_id[agent_pane], agent) else nil
+				if is_acp or from_program(cleaned_tab_title) then
+					local formatted = format_agent_title(agent, name, tab.cwd)
+					next_title_of_tab[tab.id] = formatted
+					table.insert(title_sig_parts, tostring(tab.id) .. "=" .. formatted)
+				elseif cleaned_tab_title ~= "" and cleaned_tab_title ~= tab.title then
+					local formatted = normalize_agent_title(cleaned_tab_title)
+					next_title_of_tab[tab.id] = formatted
+					table.insert(title_sig_parts, tostring(tab.id) .. "=" .. formatted)
+				end
+			elseif cleaned_tab_title ~= "" and cleaned_tab_title ~= tab.title then
+				local formatted = if from_program(cleaned_tab_title) and tab.cwd and tab.cwd ~= "" then basename(tab.cwd) else cleaned_tab_title
 				next_title_of_tab[tab.id] = formatted
 				table.insert(title_sig_parts, tostring(tab.id) .. "=" .. formatted)
 			end
@@ -656,7 +699,7 @@ local function refresh(cx: WindowCx)
 				if tab.name and tab.name ~= "" then
 					title_str = tab.name
 				elseif tab.title and tab.title ~= "" then
-					title_str = tab.title
+					title_str = normalize_agent_title(tab.title)
 				elseif tab.cwd and tab.cwd ~= "" then
 					title_str = basename(tab.cwd)
 				else
@@ -743,7 +786,7 @@ local function refresh(cx: WindowCx)
 		elseif next_title_of_tab[active_tab.id] then
 			display_title = next_title_of_tab[active_tab.id]
 		elseif active_tab.title and active_tab.title ~= "" then
-			display_title = active_tab.title
+			display_title = normalize_agent_title(active_tab.title)
 		elseif active_tab.cwd and active_tab.cwd ~= "" then
 			display_title = basename(active_tab.cwd)
 		else

@@ -13,68 +13,34 @@
 .sf-folded [data-role="agent.composer.folder"] { display: none !important; }
 .sf-row[data-role="omp.composer.bar"] > [data-role="omp.composer.model"] > .sf-text { line-height: 1.35 !important; padding: 2px 0; }
 
-/* Hide Tern's native .sf-place cwd text in omp composer bar (replaced by clickable agent.omp.folder pill) */
-.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place {
-	display: none !important;
-}
-
-/* Inline workspace folder pill inside omp composer bar (from ~/.omp/agent/extensions/workspace-folder.ts) */
+/* Use Tern 0.9.52+ native clickable .sf-place folder pill inside omp composer bar, placed right next to model/effort */
 .sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
-	position: relative;
-	z-index: 2;
-	box-sizing: border-box;
-	width: calc(100% - 24px);
-	max-width: var(--rd-composer, 736px);
-	height: 28px;
-	margin: -53px auto 25px !important;
-	padding: 0 54px 0 14px !important;
-	justify-content: flex-end !important;
-	pointer-events: none !important;
-}
-/* Shift folder pill left when session cost ($0.18 etc.) is visible next to send/stop */
-.sf-dock[data-surface="omp.session"]:has([data-role="omp.composer.usage"][title]) [data-role="agent.omp.folder-bar"] {
-	padding-right: 116px !important;
-}
-.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"] {
-	pointer-events: auto !important;
-	display: inline-flex;
-	align-items: center;
-	flex: none;
-	gap: 6px;
-	height: 28px;
-	padding: 0 10px;
-	border-radius: 999px;
-	background: none;
-	box-shadow: inset 0 0 0 1px var(--l2);
-	font: 500 12px/1 var(--sans);
-	color: var(--t2);
-	white-space: nowrap;
-	cursor: pointer;
-	transition: background-color 0.14s var(--ease), box-shadow 0.14s var(--ease), color 0.14s var(--ease);
-}
-.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"]:hover {
-	background: var(--l1);
-	box-shadow: inset 0 0 0 1px var(--l3);
-	color: var(--t1);
-}
-.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder"] .ico {
-	width: 13px;
-	height: 13px;
-}
-.sf-dock.sf-folded[data-surface="omp.session"] [data-role="agent.omp.folder-bar"] {
 	display: none !important;
 }
-@media (max-width: 640px) {
-	.sf-dock[data-surface="omp.session"] [data-role="agent.omp.folder-bar"],
-	.sf-dock[data-surface="omp.session"]:has([data-role="omp.composer.usage"][title]) [data-role="agent.omp.folder-bar"] {
-		height: auto !important;
-		margin: 4px auto 4px !important;
-		padding: 0 14px !important;
-		justify-content: flex-start !important;
-		pointer-events: auto !important;
-	}
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place {
+	display: inline-flex !important;
+	align-items: center !important;
+	flex: 0 1 auto !important;
+	height: 28px !important;
+	padding: 0 10px !important;
+	border-radius: 999px !important;
+	border: 1px solid var(--l2) !important;
+	color: var(--t2) !important;
+	font-size: 12px !important;
+	order: 0 !important;
 }
-
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place:hover {
+	background: var(--l1) !important;
+	color: var(--t1) !important;
+}
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > [data-role="omp.composer.model"] { order: -2 !important; }
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > [data-role="omp.composer.mode"] { order: -1 !important; }
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-status { order: 1 !important; margin-left: auto !important; }
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > [data-role="omp.composer.usage"] { order: 2 !important; }
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > :is([data-role="omp.composer.send"], [data-role="omp.composer.stop"]) { order: 3 !important; }
+.sf-dock.sf-folded[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place {
+	display: none !important;
+}
 
 /* Tab and mobile header agent icons (syncs to remote/mobile clients where window.luau does not run) */
 :is(.tn-dk-c, .tn-face):is(

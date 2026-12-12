@@ -29,6 +29,12 @@
 	font-size: 12px !important;
 	order: 0 !important;
 }
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place > :is(.sf-place-dir, .sf-place-sep) {
+	display: none !important;
+}
+.sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > [data-role="agent.composer.folder"] ~ .sf-place {
+	display: none !important;
+}
 .sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place:hover {
 	background: var(--l1) !important;
 	color: var(--t1) !important;

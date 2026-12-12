@@ -47,6 +47,11 @@
 .sf-dock.sf-folded[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place {
 	display: none !important;
 }
+/* Prevent effort sparkle ui.Image from intercepting clicks and opening Tern Image zoom modal */
+[data-role="agent.composer.effort"] [data-role="agent.composer.effort.icon"],
+[data-role="agent.composer.effort"] [data-role="agent.composer.effort.icon"] * {
+	pointer-events: none !important;
+}
 
 /* Suppress repeated spine avatar badges on intermediate progress notes inside a work run */
 .sf-chat-spine.sf-main > [data-role^="omp.assistant.progress"] > .sf-md::before,
@@ -72,30 +77,30 @@
 }
 
 /* Collapsed finished turn (.sf-work-head:not(.open)): fold all tool/thought lines and progress notes under "Worked for ... >" */
-.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer)) {
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer:not(.sf-hidden))) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
 }
 }
@@ -110,30 +115,30 @@
 }
 }
 }
-.sf-region.sf-main > :not(.sf-work-line) + .sf-work:not([data-role^="omp.assistant.progress"]):not(.sf-work-now):not(:has(+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now,+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)+.sf-work-now)) {
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+.sf-region.sf-main > :not(.sf-work-line) + .sf-work:not([data-role^="omp.assistant.progress"]):not(.sf-work-now):not(:has(+.sf-work-now,+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now)) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
-& + [class*="sf-work"]:not(.sf-work-head):not(.sf-work-now) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
 	display: none !important;
 }
 }

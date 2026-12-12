@@ -90,6 +90,11 @@ parts.push([
   '.sf-dock.sf-folded[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place {',
   '\tdisplay: none !important;',
   '}',
+  '/* Prevent effort sparkle ui.Image from intercepting clicks and opening Tern Image zoom modal */',
+  '[data-role="agent.composer.effort"] [data-role="agent.composer.effort.icon"],',
+  '[data-role="agent.composer.effort"] [data-role="agent.composer.effort.icon"] * {',
+  '\tpointer-events: none !important;',
+  '}',
 ].join('\n'));
 
 // Work-fold & intermediate progress lifecycle (shared across omp and Tagents):
@@ -100,13 +105,14 @@ parts.push([
 //      settled omp.assistant.progress notes) cleanly into the single "Worked for ... >" header.
 //    - Open (.open): expand all steps AND settled omp.assistant.progress notes in chronological order.
 {
-  const W_STEP = '[class*="sf-work"]:not(.sf-work-head):not(.sf-work-now)';
+  const W_STEP = ':is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now))';
+  const W_TAIL = ':is(.sf-work-line,.sf-work)';
   const MAX_TAIL_HOPS = 12;
   const nowBranches = [];
   for (let k = 0; k < MAX_TAIL_HOPS; k++) {
-    nowBranches.push('+' + Array(k).fill(W_STEP + '+').join('') + '.sf-work-now');
+    nowBranches.push('+' + Array(k).fill(W_TAIL + '+').join('') + '.sf-work-now');
   }
-  const H_CLOSED = '.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer))';
+  const H_CLOSED = '.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer:not(.sf-hidden)))';
   const B_CLOSED =
     '.sf-region.sf-main > :not(.sf-work-line) + .sf-work:not([data-role^="omp.assistant.progress"]):not(.sf-work-now):not(:has(' +
     nowBranches.join(',') +

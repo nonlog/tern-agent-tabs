@@ -297,6 +297,7 @@ local title_of_tab: { [number]: string } = {}
 local last_title_sig = ""
 local installed_icon_css = ""
 local installed_topbar_css = ""
+local installed_place_css = ""
 
 tern.chrome.tab_title(function(tab: TabInfo): string?
 	if tab.name and tab.name ~= "" then
@@ -753,6 +754,35 @@ local function refresh(cx: WindowCx)
 	if topbar_css ~= installed_topbar_css then
 		tern.css("topbar", topbar_css)
 		installed_topbar_css = topbar_css
+	end
+
+	-- 6. Show leaf folder name only in native .sf-place on Windows (Tern splits .sf-place-dir on '/' only).
+	local active_cwd: string? = nil
+	if focused_pane and pane_by_id[focused_pane] and pane_by_id[focused_pane].cwd and pane_by_id[focused_pane].cwd ~= "" then
+		active_cwd = pane_by_id[focused_pane].cwd
+	elseif active_tab and active_tab.cwd and active_tab.cwd ~= "" then
+		active_cwd = active_tab.cwd
+	end
+	local place_css = ""
+	if active_cwd and active_cwd ~= "" then
+		local leaf = css_escape(basename(active_cwd))
+		place_css = string.format([[
+.tn-pane.on .sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place {
+	font-size: 0 !important;
+}
+.tn-pane.on .sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place > :is(.sf-place-dir, .sf-place-sep, .sf-place-leaf) {
+	display: none !important;
+}
+.tn-pane.on .sf-dock[data-surface="omp.session"] .sf-row[data-role="omp.composer.bar"] > .sf-place::after {
+	content: "%s";
+	font-size: 12px !important;
+	line-height: 1 !important;
+}
+]], leaf)
+	end
+	if place_css ~= installed_place_css then
+		tern.css("omp-place", place_css)
+		installed_place_css = place_css
 	end
 end
 

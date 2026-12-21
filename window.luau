@@ -955,6 +955,7 @@ type TabSnapshot = {
 
 local all_tabs_snapshot: { TabSnapshot } = {}
 local last_all_tabs_sig = ""
+local all_agents_filter = "all" -- "all" | "active" | "unread" | "idle"
 local function truncate_label(s: string, max_len: number): string
 	local clean = string.gsub(s, "[\r\n\t]+", " ")
 	clean = string.match(clean, "^%s*(.-)%s*$") or clean
@@ -1028,17 +1029,77 @@ tern.chrome.widget("all-agents", {
 		end
 		local counts: { [string]: number } = {}
 		local order: { string } = {}
-		local any_waiting = false
-		local any_working = false
-		local rows: { WidgetCardRow } = {}
+		local waiting_items: { TabSnapshot } = {}
+		local working_items: { TabSnapshot } = {}
+		local unread_items: { TabSnapshot } = {}
+		local idle_items: { TabSnapshot } = {}
 		for _, item in ipairs(all_tabs_snapshot) do
 			if not counts[item.display] then
 				counts[item.display] = 0
 				table.insert(order, item.display)
 			end
 			counts[item.display] += 1
-			if item.status == "waiting" then any_waiting = true end
-			if item.status == "working" then any_working = true end
+			if item.status == "waiting" then
+				table.insert(waiting_items, item)
+			elseif item.status == "working" then
+				table.insert(working_items, item)
+			elseif item.status == "unread" then
+				table.insert(unread_items, item)
+			else
+				table.insert(idle_items, item)
+			end
+		end
+
+		local busy_count = #waiting_items + #working_items
+		local unread_count = #unread_items
+		local idle_count = #idle_items
+		local bar_tone: string? = nil
+		if #waiting_items > 0 then
+			bar_tone = "warn"
+		elseif #working_items > 0 then
+			bar_tone = "accent"
+		elseif unread_count > 0 then
+			bar_tone = "ok"
+		end
+
+		local status_parts: { string } = {}
+		if #waiting_items > 0 then
+			table.insert(status_parts, string.format("%d waiting", #waiting_items))
+		end
+		if #working_items > 0 then
+			table.insert(status_parts, string.format("%d working", #working_items))
+		end
+		if unread_count > 0 then
+			table.insert(status_parts, string.format("%d unread", unread_count))
+		end
+		if #status_parts == 0 then
+			table.insert(status_parts, "All idle")
+		end
+
+		local rows: { WidgetCardRow } = {
+			{
+				id = "summary",
+				label = string.format("%d/%d active", busy_count, total),
+				text = table.concat(status_parts, " · "),
+				tone = bar_tone or "muted",
+				meter = busy_count / total,
+			},
+			{
+				id = "filter",
+				tabs = true,
+				actions = {
+					{ id = "tab-all", label = string.format("All (%d)", total), selected = all_agents_filter == "all" },
+					{ id = "tab-active", label = string.format("Active (%d)", busy_count), selected = all_agents_filter == "active" },
+					{ id = "tab-unread", label = string.format("Done (%d)", unread_count), selected = all_agents_filter == "unread" },
+					{ id = "tab-idle", label = string.format("Idle (%d)", idle_count), selected = all_agents_filter == "idle" },
+				},
+			},
+		}
+
+		local function append_item_row(item: TabSnapshot)
+			if #rows >= 36 then
+				return
+			end
 			local badge = ""
 			local row_tone: string? = if item.active then "accent" else "muted"
 			if item.status == "waiting" then
@@ -1051,29 +1112,66 @@ tern.chrome.widget("all-agents", {
 				badge = " +"
 				row_tone = "ok"
 			end
-			if #rows < 32 then
+			table.insert(rows, {
+				id = "pane-" .. tostring(item.pane),
+				label = string.format("%d %s%s", item.position, item.display, badge),
+				text = truncate_label(item.title, 48),
+				tone = row_tone,
+				actions = if item.active then nil else {
+					{ id = "focus", label = "Switch" },
+				},
+			})
+		end
+
+		local function append_group(heading_text: string, group_items: { TabSnapshot }, show_heading: boolean)
+			if #group_items == 0 then
+				return
+			end
+			if show_heading and #rows < 36 then
 				table.insert(rows, {
-					id = "pane-" .. tostring(item.pane),
-					label = string.format("%d %s%s", item.position, item.display, badge),
-					text = truncate_label(item.title, 48),
-					tone = row_tone,
-					actions = if item.active then nil else {
-						{ id = "focus", label = "Switch" },
-					},
+					heading = true,
+					text = heading_text,
+					label = tostring(#group_items),
 				})
 			end
+			for _, item in ipairs(group_items) do
+				append_item_row(item)
+			end
 		end
+
+		if all_agents_filter == "active" then
+			append_group("Needs attention", waiting_items, #waiting_items > 0 and #working_items > 0)
+			append_group("Working", working_items, #waiting_items > 0 and #working_items > 0)
+			if busy_count == 0 then
+				table.insert(rows, { text = "No active agents right now", tone = "muted" })
+			end
+		elseif all_agents_filter == "unread" then
+			append_group("Finished", unread_items, false)
+			if unread_count == 0 then
+				table.insert(rows, { text = "No unread completions", tone = "muted" })
+			end
+		elseif all_agents_filter == "idle" then
+			append_group("Idle", idle_items, false)
+			if idle_count == 0 then
+				table.insert(rows, { text = "No idle tabs", tone = "muted" })
+			end
+		else
+			local active_groups = (if #waiting_items > 0 then 1 else 0)
+				+ (if #working_items > 0 then 1 else 0)
+				+ (if unread_count > 0 then 1 else 0)
+				+ (if idle_count > 0 then 1 else 0)
+			local show_headings = active_groups > 1
+			append_group("Needs attention", waiting_items, show_headings)
+			append_group("Working", working_items, show_headings)
+			append_group("Finished", unread_items, show_headings)
+			append_group("Idle", idle_items, show_headings)
+		end
+
 		local summary_parts: { string } = {}
 		for _, name in ipairs(order) do
 			table.insert(summary_parts, string.format("%d %s", counts[name], name))
 		end
 		local bar_text = string.format("%d · %s", total, table.concat(summary_parts, " · "))
-		local bar_tone: string? = nil
-		if any_waiting then
-			bar_tone = "warn"
-		elseif any_working then
-			bar_tone = "accent"
-		end
 		return {
 			text = bar_text,
 			tone = bar_tone,
@@ -1086,6 +1184,21 @@ tern.chrome.widget("all-agents", {
 tern.on("widget_action", function(ev: WidgetActionEvent, cx: WindowCx)
 	if ev.widget == "pi-steps" and ev.act == "toggle" then
 		toggle_finished_steps(cx)
+		return true
+	end
+	if ev.widget == "all-agents" and ev.row == "filter" then
+		if ev.act == "tab-all" then
+			all_agents_filter = "all"
+		elseif ev.act == "tab-active" then
+			all_agents_filter = "active"
+		elseif ev.act == "tab-unread" then
+			all_agents_filter = "unread"
+		elseif ev.act == "tab-idle" then
+			all_agents_filter = "idle"
+		else
+			return false
+		end
+		tern.chrome.refresh()
 		return true
 	end
 	if ev.widget == "all-agents" and ev.act == "focus" then

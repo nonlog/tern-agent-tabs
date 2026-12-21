@@ -60,7 +60,48 @@
 	display: none !important;
 }
 
-/* Live turn: keep intermediate progress notes visible inside "Working >" */
+/* Collapsed finished turn (.sf-work-head:not(.open)): fold all tool/thought lines and settled progress notes under "Worked for ... >" */
+.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer:not(.sf-hidden))) {
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"])) {
+	display: none !important;
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+
+/* Live turn: keep intermediate progress notes permanently visible inside "Working >" even across >12 tool calls or thinking pauses */
+.sf-region.sf-main > [data-role="omp.assistant.progress.live"],
 .sf-region.sf-main > .sf-folded[data-role="omp.assistant.progress.live"] {
 	display: flex !important;
 	margin-top: calc(4px - var(--sf-work-gap)) !important;
@@ -74,84 +115,6 @@
 	display: flex !important;
 	margin-top: calc(4px - var(--sf-work-gap)) !important;
 	margin-bottom: 2px !important;
-}
-
-/* Collapsed finished turn (.sf-work-head:not(.open)): fold all tool/thought lines and progress notes under "Worked for ... >" */
-.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer:not(.sf-hidden))) {
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-.sf-region.sf-main > :not(.sf-work-line) + .sf-work:not([data-role^="omp.assistant.progress"]):not(.sf-work-now):not(:has(+.sf-work-now,+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now,+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+:is(.sf-work-line,.sf-work)+.sf-work-now)) {
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-& + :is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now)) {
-	display: none !important;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
 }
 
 /* Tab and mobile header agent icons (syncs to remote/mobile clients where window.luau does not run) */

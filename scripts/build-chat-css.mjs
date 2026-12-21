@@ -105,18 +105,9 @@ parts.push([
 //      settled omp.assistant.progress notes) cleanly into the single "Worked for ... >" header.
 //    - Open (.open): expand all steps AND settled omp.assistant.progress notes in chronological order.
 {
-  const W_STEP = ':is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now))';
-  const W_TAIL = ':is(.sf-work-line,.sf-work)';
+  const W_STEP = ':is(.sf-work-shots,.sf-work-more,.sf-work-line,.sf-work:not(.sf-work-now):not([data-role="omp.assistant.progress.live"]))';
   const MAX_TAIL_HOPS = 12;
-  const nowBranches = [];
-  for (let k = 0; k < MAX_TAIL_HOPS; k++) {
-    nowBranches.push('+' + Array(k).fill(W_TAIL + '+').join('') + '.sf-work-now');
-  }
   const H_CLOSED = '.sf-region.sf-main > .sf-work-head:not(.open):not(:has(.sf-fx-shimmer:not(.sf-hidden)))';
-  const B_CLOSED =
-    '.sf-region.sf-main > :not(.sf-work-line) + .sf-work:not([data-role^="omp.assistant.progress"]):not(.sf-work-now):not(:has(' +
-    nowBranches.join(',') +
-    '))';
   let nestedFold = '';
   for (let k = MAX_TAIL_HOPS - 1; k >= 0; k--) {
     nestedFold = '& + ' + W_STEP + ' {\n\tdisplay: none !important;\n' + (nestedFold ? nestedFold + '\n' : '') + '}';
@@ -129,7 +120,11 @@ parts.push([
     '\tdisplay: none !important;',
     '}',
     '',
-    '/* Live turn: keep intermediate progress notes visible inside "Working >" */',
+    '/* Collapsed finished turn (.sf-work-head:not(.open)): fold all tool/thought lines and settled progress notes under "Worked for ... >" */',
+    H_CLOSED + ' {\n' + nestedFold + '\n}',
+    '',
+    '/* Live turn: keep intermediate progress notes permanently visible inside "Working >" even across >12 tool calls or thinking pauses */',
+    '.sf-region.sf-main > [data-role="omp.assistant.progress.live"],',
     '.sf-region.sf-main > .sf-folded[data-role="omp.assistant.progress.live"] {',
     '\tdisplay: flex !important;',
     '\tmargin-top: calc(4px - var(--sf-work-gap)) !important;',
@@ -144,10 +139,6 @@ parts.push([
     '\tmargin-top: calc(4px - var(--sf-work-gap)) !important;',
     '\tmargin-bottom: 2px !important;',
     '}',
-    '',
-    '/* Collapsed finished turn (.sf-work-head:not(.open)): fold all tool/thought lines and progress notes under "Worked for ... >" */',
-    H_CLOSED + ' {\n' + nestedFold + '\n}',
-    B_CLOSED + ' {\n' + nestedFold + '\n}',
   ].join('\n'));
 }
 

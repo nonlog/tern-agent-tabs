@@ -1219,6 +1219,9 @@ local EVENTS = {
 	"tab_closed",
 	"pane_created",
 	"pane_closed",
+	"pane_exited",
+	"pane_alert_changed",
+	"settings_changed",
 	"title",
 	"cwd",
 	"agent_state",
@@ -1236,7 +1239,9 @@ for _, ev_name in ipairs(EVENTS) do
 			if a.new == "working" or a.new == "waiting_input" then
 				unseen_done[a.pane] = nil
 			end
-		elseif ev_name == "focus" and type(a) == "table" and type(a.pane) == "number" then
+		elseif (ev_name == "focus" or ev_name == "pane_exited") and type(a) == "table" and type(a.pane) == "number" then
+			unseen_done[a.pane] = nil
+		elseif ev_name == "pane_alert_changed" and type(a) == "table" and type(a.pane) == "number" and a.alert == false then
 			unseen_done[a.pane] = nil
 		end
 		safe_refresh(cx)

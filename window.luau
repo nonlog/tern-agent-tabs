@@ -1311,14 +1311,10 @@ html.tabs-v.tabs-auto #sidebar .nav-row {
 	padding-left: 10px !important;
 	padding-right: 10px !important;
 	justify-content: flex-start !important;
-	overflow: visible !important;
+	overflow: hidden !important;
 	box-shadow: none !important;
 }
 html.tabs-v.tabs-auto #sidebar .nav-row > :not(.tn-dk):not(.tn-tab-icon):not(.ico) {
-	width: 0 !important;
-	min-width: 0 !important;
-	max-width: 0 !important;
-	overflow: hidden !important;
 	opacity: 0 !important;
 	pointer-events: none !important;
 }
@@ -1389,10 +1385,11 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar .tn-peers > :not(.tn-me
 
 /* Expanded #sidebar (only touches #sidebar & sibling #tabbar — 0 cost on #panel/html, no nested :has()) */
 html.tabs-v.tabs-auto.tn-vt-out #sidebar,
-html.tabs-v.tabs-auto #sidebar:is(:hover, :focus-within),
-html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:is(:hover, :focus-within) ~ #sidebar,
+html.tabs-v.tabs-auto #sidebar:hover,
+html.tabs-v.tabs-auto #sidebar:has(.tn-vt-find:focus-within),
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:hover ~ #sidebar,
 html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:has(.tb-add.open, .tn-peers[aria-expanded="true"]) ~ #sidebar,
-html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~ #tabbar:focus-within, ~ #tabbar .tb-add.open, ~ #tabbar .tn-peers[aria-expanded="true"]) {
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~ #tabbar .tb-add.open, ~ #tabbar .tn-peers[aria-expanded="true"]) {
 	width: var(--vt-w) !important;
 	background: var(--pop-bg) !important;
 	-webkit-backdrop-filter: var(--pop-filter) !important;
@@ -1415,9 +1412,6 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~
 		padding-right: 8px !important;
 	}
 	.nav-row > :not(.tn-dk):not(.tn-tab-icon):not(.ico) {
-		width: auto !important;
-		max-width: none !important;
-		overflow: visible !important;
 		opacity: 1 !important;
 		pointer-events: auto !important;
 	}

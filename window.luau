@@ -1311,9 +1311,14 @@ html.tabs-v.tabs-auto #sidebar .nav-row {
 	padding-left: 10px !important;
 	padding-right: 10px !important;
 	justify-content: flex-start !important;
-	overflow: hidden !important;
+	overflow: visible !important;
+	box-shadow: none !important;
 }
 html.tabs-v.tabs-auto #sidebar .nav-row > :not(.tn-dk):not(.tn-tab-icon):not(.ico) {
+	width: 0 !important;
+	min-width: 0 !important;
+	max-width: 0 !important;
+	overflow: hidden !important;
 	opacity: 0 !important;
 	pointer-events: none !important;
 }
@@ -1410,6 +1415,9 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~
 		padding-right: 8px !important;
 	}
 	.nav-row > :not(.tn-dk):not(.tn-tab-icon):not(.ico) {
+		width: auto !important;
+		max-width: none !important;
+		overflow: visible !important;
 		opacity: 1 !important;
 		pointer-events: auto !important;
 	}

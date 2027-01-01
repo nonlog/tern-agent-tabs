@@ -1301,9 +1301,11 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar::before {
 	transition: opacity 0.14s var(--ease);
 }
 html.tabs-v.tabs-auto #sidebar .nav-head,
-html.tabs-v.tabs-auto #sidebar .tn-vt-find {
+html.tabs-v.tabs-auto #sidebar .tn-vt-find,
+html.tabs-v.tabs-auto #sidebar .tn-vt-none {
 	opacity: 0 !important;
 	pointer-events: none !important;
+	white-space: nowrap !important;
 	transition: opacity 0.14s var(--ease) !important;
 }
 html.tabs-v.tabs-auto #sidebar .nav-row {
@@ -1403,7 +1405,8 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~
 		opacity: 0 !important;
 	}
 	.nav-head,
-	.tn-vt-find {
+	.tn-vt-find,
+	.tn-vt-none {
 		opacity: 1 !important;
 		pointer-events: auto !important;
 	}
@@ -1437,8 +1440,8 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:has(~ #tabbar:hover, ~
 html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto.tn-vt-out #tabbar,
 html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:is(:hover, :focus-within),
 html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:has(.tb-add.open, .tn-peers[aria-expanded="true"]),
-html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:is(:hover, :focus-within) ~ #tabbar,
-html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:focus-within) {
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #sidebar:is(:hover, :has(.tn-vt-find:focus-within)) ~ #tabbar,
+html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:has(.tn-vt-find:focus-within)) {
 	width: var(--vt-w) !important;
 	justify-content: flex-start !important;
 
@@ -1483,8 +1486,8 @@ html:is(.lay-studio, .lay-rail).tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~
 html.lay-studio.tabs-v.tabs-auto.tn-vt-out #tabbar,
 html.lay-studio.tabs-v.tabs-auto #tabbar:is(:hover, :focus-within),
 html.lay-studio.tabs-v.tabs-auto #tabbar:has(.tb-add.open, .tn-peers[aria-expanded="true"]),
-html.lay-studio.tabs-v.tabs-auto #sidebar:is(:hover, :focus-within) ~ #tabbar,
-html.lay-studio.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:focus-within) {
+html.lay-studio.tabs-v.tabs-auto #sidebar:is(:hover, :has(.tn-vt-find:focus-within)) ~ #tabbar,
+html.lay-studio.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:has(.tn-vt-find:focus-within)) {
 	padding: 0 10px 0 calc(max(78px, var(--tl-inset, 0px)) / var(--tn-zoom, 1)) !important;
 	.tb-in .tb-files:not([hidden]) {
 		display: inline-flex !important;
@@ -1493,15 +1496,15 @@ html.lay-studio.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:focus-
 html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto.tn-vt-out #tabbar,
 html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #tabbar:is(:hover, :focus-within),
 html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #tabbar:has(.tb-add.open, .tn-peers[aria-expanded="true"]),
-html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #sidebar:is(:hover, :focus-within) ~ #tabbar,
-html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:focus-within) {
+html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #sidebar:is(:hover, :has(.tn-vt-find:focus-within)) ~ #tabbar,
+html.csd:not(.csd-tl).lay-studio.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:has(.tn-vt-find:focus-within)) {
 	padding: 0 10px !important;
 }
 html.lay-rail.tabs-v.tabs-auto.tn-vt-out #tabbar,
 html.lay-rail.tabs-v.tabs-auto #tabbar:is(:hover, :focus-within),
 html.lay-rail.tabs-v.tabs-auto #tabbar:has(.tb-add.open, .tn-peers[aria-expanded="true"]),
-html.lay-rail.tabs-v.tabs-auto #sidebar:is(:hover, :focus-within) ~ #tabbar,
-html.lay-rail.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:focus-within) {
+html.lay-rail.tabs-v.tabs-auto #sidebar:is(:hover, :has(.tn-vt-find:focus-within)) ~ #tabbar,
+html.lay-rail.tabs-v.tabs-auto #tabbar:has(~ #sidebar:hover, ~ #sidebar:has(.tn-vt-find:focus-within)) {
 	padding: calc(var(--tn-rail-top) / var(--tn-zoom, 1)) 6px 2px 10px !important;
 	.tb-in {
 		gap: 2px !important;

@@ -331,7 +331,7 @@ tern.chrome.tab_title(function(tab: TabInfo): string?
 	end
 	local cleaned = if tab.title and tab.title ~= "" then strip_admin_prefix(tab.title) else nil
 	if not from_program(cleaned) then
-		if cleaned and cleaned ~= "" and cleaned ~= tab.title then
+		if cleaned and cleaned ~= "" then
 			return cleaned
 		end
 		return nil

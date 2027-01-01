@@ -257,6 +257,37 @@ parts.push([
   '[data-role="agent.welcome.logo-claude"] { background-image: ' + svgUrl('claude', '#d97757') + ' !important; }',
   '[data-role="agent.welcome.logo-droid"] { background-image: ' + svgUrl('droid', '#ef6a37') + ' !important; }',
 ].join('\n'));
+
+// update_topic progress commentary: show summary (.sf-work-cmd) cleanly inside Working without splitting turns
+parts.push([
+  "/* update_topic progress commentary */",
+  ".sf-region [data-role=\"omp.tool.update_topic\"] .sf-work-row {",
+  "\talign-items: flex-start !important;",
+  "\tpadding: 5px 10px !important;",
+  "\tmargin: 3px 0 !important;",
+  "\tborder-left: 2px solid var(--sf-c-accent, var(--accent)) !important;",
+  "\tborder-radius: 0 6px 6px 0 !important;",
+  "\tbackground: color-mix(in srgb, var(--sf-c-accent, var(--accent)) 6%, transparent) !important;",
+  "}",
+  ".sf-region [data-role=\"omp.tool.update_topic\"] .sf-work-row > .sf-work-ic,",
+  ".sf-region [data-role=\"omp.tool.update_topic\"] .sf-work-row > .sf-work-text,",
+  ".sf-region [data-role=\"omp.tool.update_topic\"] .sf-work-row > .sf-work-time {",
+  "\tdisplay: none !important;",
+  "}",
+  ".sf-region [data-role=\"omp.tool.update_topic\"] .sf-work-row > .sf-work-cmd {",
+  "\tdisplay: block !important;",
+  "\tflex: 1 1 auto !important;",
+  "\tmin-width: 0 !important;",
+  "\tfont: 13px/1.5 var(--ui-font, var(--sans)) !important;",
+  "\tcolor: var(--t1) !important;",
+  "\topacity: 1 !important;",
+  "\twhite-space: normal !important;",
+  "\toverflow: visible !important;",
+  "\ttext-overflow: clip !important;",
+  "\tuser-select: text !important;",
+  "\t-webkit-user-select: text !important;",
+  "}",
+].join("\n"));
 const out = parts.join('\n\n') + '\n';
 writeFileSync(join(dir, 'chat.css'), out, 'utf8');
 console.log('Generated chat.css:', out.length, 'bytes');
